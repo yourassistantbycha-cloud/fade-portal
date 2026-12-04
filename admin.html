@@ -20,7 +20,7 @@
     #storeSearchDetail section:last-child th,
     #storeSearchDetail section:last-child td { white-space: nowrap; }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204d">
+  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204e">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -685,7 +685,7 @@
           </label>
         </div>
         <p class="rounded-lg border border-border-subtle bg-surface-2 px-3 py-2 text-[11px] leading-relaxed text-text-secondary">Data mengikuti sheet <strong>Consignment_Saldo</strong> dari file FINAL. Tampilan ini baca-saja; ID toko TMP ditandai perlu pencocokan manual.</p>
-        <div id="consignmentKpis" class="grid grid-cols-2 xl:grid-cols-4 gap-2"></div>
+        <div id="consignmentKpis" class="grid grid-cols-2 xl:grid-cols-4 gap-2 items-stretch"></div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
           <label class="flex flex-col gap-1 text-[10px] text-text-muted sm:col-span-2">Cari toko, SKU, atau produk<input id="consignmentSearch" type="search" class="min-h-[44px] px-3 rounded-lg bg-surface-2 border border-border-subtle text-xs text-text-primary" placeholder="Nama toko, SKU, produk"></label>
           <label class="flex flex-col gap-1 text-[10px] text-text-muted">Nama Sales<select id="consignmentSalesFilter" class="min-h-[44px] px-3 rounded-lg bg-surface-2 border border-border-subtle text-xs text-text-primary"><option value="all">Semua Sales</option></select></label>
@@ -1162,6 +1162,7 @@
   <script src="./assets/js/store.js?v=20261204a"></script>
   <script src="./assets/js/supabase-auth.js?v=20261202d"></script>
   <script src="./assets/js/components/store-drawer.js?v=20261204a"></script>
+  <script src="./assets/js/components/consignment-kpi.js?v=20261204a"></script>
   <script src="./assets/js/components/store-detail-view.js?v=20261204c"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
   <script src="./assets/js/vendor/xlsx-reader.js?v=20261201f"></script>
@@ -1598,13 +1599,7 @@
         var fmt = function (value) { return Number(value || 0).toLocaleString('id-ID'); };
         var kpis = document.getElementById('consignmentKpis');
         if (kpis) {
-          var metrics = [
-            ['Total Qty Consigned', groups.reduce(function (n, group) { return n + group.qtyConsigned; }, 0).toLocaleString('id-ID') + ' pcs'],
-            ['Nilai Sisa Consignment', groups.length ? 'Rp ' + fmt(groups.reduce(function (n, group) { return n + group.valueRemaining; }, 0)) : '—'],
-            ['Qty Terbayar', groups.reduce(function (n, group) { return n + group.qtyPaid; }, 0).toLocaleString('id-ID') + ' pcs'],
-            ['Nilai Terbayar', groups.length && groups.every(function (group) { return group.hasValuePaid; }) ? 'Rp ' + fmt(groups.reduce(function (n, group) { return n + group.valuePaid; }, 0)) : 'Tidak tersedia di master']
-          ];
-          kpis.innerHTML = metrics.map(function (metric) { return '<article class="min-w-0 rounded-lg border border-border-subtle bg-surface-2 px-3 py-3"><p class="text-[10px] text-text-muted">' + metric[0] + '</p><p class="mt-1 truncate text-sm font-semibold tabular-nums text-text-primary">' + metric[1] + '</p></article>'; }).join('');
+          kpis.innerHTML = FADE_CONSIGNMENT_KPI.render(groups, FADE_STORE.getInvoices());
         }
         summary.textContent = groups.length ? groups.length.toLocaleString('id-ID') + ' toko · ' + groups.reduce(function (n, group) { return n + group.items.length; }, 0).toLocaleString('id-ID') + ' item Consignment' : (allRows.length ? 'Tidak ada toko yang cocok dengan filter.' : 'Belum ada snapshot Consignment di server. Admin dapat mengimpor file Master Consignment_FINAL.xlsx.');
         var detailTable = function (group) { return '<div class="mt-3 overflow-x-auto rounded-lg border border-border-subtle"><table class="w-full min-w-[620px] text-left text-[11px]"><thead class="bg-surface-1 text-text-muted"><tr><th class="p-2">SKU / Produk</th><th class="p-2 text-right">Titip</th><th class="p-2 text-right">Terbayar</th><th class="p-2 text-right">Retur</th><th class="p-2 text-right">Sisa</th><th class="p-2 text-right">Nilai sisa</th></tr></thead><tbody class="divide-y divide-border-subtle">' + group.items.map(function (item) { return '<tr><td class="p-2"><span class="font-mono text-text-primary">' + esc(item.sku) + '</span><span class="ml-2 text-text-secondary">' + esc(item.productName || 'Produk tidak diketahui') + '</span></td><td class="p-2 text-right">' + fmt(item.qtyConsigned) + '</td><td class="p-2 text-right">' + fmt(item.qtyPaid) + '</td><td class="p-2 text-right">' + fmt(item.qtyReturned) + '</td><td class="p-2 text-right font-semibold">' + fmt(item.qtyRemaining) + '</td><td class="p-2 text-right">Rp ' + fmt(item.remainingValue) + '</td></tr>'; }).join('') + '</tbody></table></div>'; };
