@@ -2367,7 +2367,14 @@
             btn.addEventListener('click', function () {
               var returnHash = '#kpi-' + activeDrillKpi + (activeDrillKpi === 'pembayaran' && activePaymentGroup !== 'all' ? '-' + activePaymentGroup : '');
               if (activeDrillKpi === 'pembayaran') {
-                openDashboardInvoicePreview(btn.getAttribute('data-inv'), returnHash, filtered[Number(btn.getAttribute('data-payment-index'))]);
+                // Revisi 4 Des: langsung ke detail invoice bila invoicenya tersedia.
+                var payInvId = btn.getAttribute('data-inv');
+                if (FADE_STORE.getInvoices().some(function (item) { return String(item.id || item.invoice_id) === String(payInvId); })) {
+                  detailReturnHash = returnHash;
+                  openInvoiceDetailPage(payInvId);
+                  return;
+                }
+                openDashboardInvoicePreview(payInvId, returnHash, filtered[Number(btn.getAttribute('data-payment-index'))]);
                 return;
               }
               openDashboardInvoicePreview(btn.getAttribute('data-inv'), returnHash);

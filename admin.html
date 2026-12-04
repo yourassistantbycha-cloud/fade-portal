@@ -4552,7 +4552,7 @@
                 '</div>' +
                 invoiceDateDetails +
                 (kpiType === 'pembayaran' ? '<div class="text-[10px] font-medium text-accent">' + esc(paymentOrigin) + '</div>' : '') +
-                '<span class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-accent">' + (session.role === 'sales_manager' && kpiType === 'pembayaran' ? 'Detail Collection' : 'Detail invoice') + ' <span aria-hidden="true">→</span></span>';
+                '<span class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-accent">' + 'Detail invoice' + ' <span aria-hidden="true">→</span></span>';
               card.addEventListener('click', function () { openKpiInvoiceDetail(invNum2, kpiType, inv); });
               card.addEventListener('keydown', function (event) {
                 if (event.key === 'Enter' || event.key === ' ') {
@@ -4706,7 +4706,9 @@
 
       function openKpiInvoiceDetail(invoiceId, kpiType, paymentRecord) {
         kpiDrawerReturnState = { kpiType: kpiType, paymentGroup: activePaymentGroup, scrollTop: drawerContent.scrollTop, invoiceId: invoiceId };
-        if (kpiType === 'pembayaran' && (session.role === 'sales_manager' || session.role === 'sales')) {
+        // Revisi 4 Des: Detail di Rincian Collection langsung membuka detail invoice bila invoicenya bisa dibaca akun ini.
+        var hasInvoiceForDetail = FADE_STORE.getInvoices().some(function (item) { return String(item.id || item.invoice_id) === String(invoiceId); });
+        if (kpiType === 'pembayaran' && (session.role === 'sales_manager' || session.role === 'sales') && !hasInvoiceForDetail) {
           var amount = Number(paymentRecord && (paymentRecord.paymentAmount != null ? paymentRecord.paymentAmount : paymentRecord.amount) || 0);
           var paymentDate = paymentRecord && (paymentRecord.paymentDate || paymentRecord.date) || '';
           var collector = paymentRecord && (paymentRecord.collectorName || paymentRecord.salesName) || '';
