@@ -24,7 +24,7 @@
       body { background: #fff !important; color: #000 !important; }
     }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-sales.css?v=20261204n">
+  <link rel="stylesheet" href="./assets/css/tw-sales.css?v=20261204o">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -1230,6 +1230,7 @@
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
   <script src="./assets/js/components/handover-view.js?v=20261204e"></script>
   <script src="./assets/js/components/invoice-list-panel.js?v=20261204f"></script>
+  <script src="./assets/js/components/collection-panel.js?v=20261204a"></script>
   <script src="./assets/js/components/welcome-greeting.js?v=20261204a"></script>
   <script src="./assets/js/components/store-detail-view.js?v=20261204h"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
@@ -2076,6 +2077,34 @@
       function currentOutstandingRange() {
         var p = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
         return { dari: p.dari, sampai: p.sampai < FADE_TODAY ? p.sampai : FADE_TODAY };
+      }
+
+      // Revisi 4 Des: Rincian Collection (Order sendiri / Hasil limpahan) dibuka sebagai panel samping seperti admin.
+      function openCollectionPanel(group) {
+        if (!window.FADE_COLLECTION_PANEL) { openKpiDrilldownPage('pembayaran', group); return; }
+        var invoices = FADE_STORE.getInvoices();
+        var summary = FADE_ENGINE.calculateSummary(invoices, FADE_STORE.getTargets(), {
+          role: 'sales', userSales: session.salesName, selectedSales: session.salesName,
+          salesMonthlyMetrics: FADE_STORE.getSalesMonthlyMetrics(), paymentLedger: FADE_STORE.getPaymentLedger(),
+          scopedCollectionPayments: FADE_STORE.getScopedCollectionPayments(), scopedCollectionPaymentBasis: FADE_STORE.getScopedCollectionPaymentBasis(),
+          mode: currentMode, periode: currentPeriod, snapshot: '2026-11-30', startDate: customStartDate, endDate: customEndDate
+        });
+        var labels = { all: 'Rincian Collection', own: 'Rincian Collection · Order sendiri', handover: 'Rincian Collection · Hasil limpahan', unknown: 'Rincian Collection · Belum terpetakan' };
+        var payments = (summary.paymentTransactions || []).filter(function (p) { return group === 'all' || p.originType === group; });
+        var r = currentOutstandingRange();
+        FADE_COLLECTION_PANEL.open({
+          title: labels[group] || labels.all,
+          subtitle: formatOutstandingRange(r) + ' ' + String(r.sampai).slice(0, 4),
+          payments: payments,
+          invoices: invoices,
+          asOf: FADE_TODAY,
+          note: 'Nominal memakai total terbayar pada invoice yang tanggal bayar terakhirnya berada di periode ini. Order sendiri dan hasil limpahan dibandingkan dengan Sales KPI pembayaran pada master.',
+          onInvoice: function (id, available) {
+            if (!available) { showToast('Detail invoice ini di luar akses akun Anda.', 'error'); return false; }
+            detailReturnHash = '#dashboard';
+            openInvoiceDetailPage(id);
+          }
+        });
       }
 
       var outstandingDrawerFull = false;
@@ -3205,7 +3234,7 @@
       [['kpiPembayaranTotalBtn', 'all'], ['kpiPembayaranOwnBtn', 'own'], ['kpiPembayaranHandoverPayBtn', 'handover'], ['kpiPembayaranUnknownBtn', 'unknown']].forEach(function (entry) {
         document.getElementById(entry[0]).addEventListener('click', function (event) {
           event.stopPropagation();
-          openKpiDrilldownPage('pembayaran', entry[1]);
+          openCollectionPanel(entry[1]);
         });
       });
 
