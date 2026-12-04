@@ -16,8 +16,8 @@ const sql = fs.readFileSync(migrationPath, 'utf8');
 const rosterSql = fs.readFileSync(rosterMigrationPath, 'utf8');
 const attributionGuardSql = fs.readFileSync(attributionGuardMigrationPath, 'utf8');
 
-assert.match(importer, /rudin\s*:\s*'SLS-RUD'/i, 'Rudin must have a stable Sales ID');
-assert.match(importer, /rudin\s*:\s*'sales_rudin'/i, 'Rudin must retain the canonical Sales username');
+assert.match(importer, /rudin\s*:\s*'SLS-NUR'/i, 'Revisi 4 Des: "Rudin" adalah salah tulis Nurdin');
+assert.match(importer, /rudin\s*:\s*'sales_nurdin'/i, 'Revisi 4 Des: alias Rudin memakai akun Nurdin');
 assert.match(importer, /nurdin\s*:\s*'SLS-NUR'/i, 'Nurdin must keep the ID used by the team roster and existing data');
 
 assert.match(rosterSql, /function public\.fade_is_aru_active_sales_id\(candidate_id text\)[\s\S]*?is_active[\s\S]*?aldy[\s\S]*?akim[\s\S]*?niko[\s\S]*?nurdin[\s\S]*?ronald/i,
