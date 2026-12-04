@@ -4848,7 +4848,7 @@
         });
         FADE_INVOICE_PANEL.open({
           title: 'Rincian Nilai Invoice',
-          subtitle: 'Berdasarkan sales yang order · ' + (p.label || (p.dari + ' s/d ' + p.sampai)),
+          subtitle: 'Berdasarkan sales yang order · ' + formatOutstandingRange({ dari: p.dari, sampai: p.sampai }) + ' ' + String(p.sampai).slice(0, 4),
           invoices: list,
           asOf: FADE_TODAY,
           onInvoice: function (id) { openInvoiceFullPage(id, window.location.hash || '#dashboard'); }
