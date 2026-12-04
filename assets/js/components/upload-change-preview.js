@@ -26,6 +26,15 @@
     { label: 'Jatuh tempo', keys: ['dueDate', 'due_date'], type: 'date' },
     { label: 'Tgl bayar terakhir', keys: ['lastPaymentDate', 'last_payment_date'], type: 'date' }
   ];
+  function payStatus(inv) {
+    var total = Number(pick(inv, ['invoiceTotal', 'invoice_total_idr']) || 0);
+    var paid = Number(pick(inv, ['paidTotal', 'paid_total_idr']) || 0);
+    var settl = Number(pick(inv, ['otherSettlement', 'other_settlement_idr']) || 0);
+    if (total > 0 && paid + settl >= total) return 'Lunas';
+    if (paid > 0) return 'Bayar sebagian';
+    return 'Belum bayar';
+  }
+
   function norm(v, type) {
     if (v == null) return '';
     if (type === 'num' || type === 'rp') { var n = Number(v); return isNaN(n) ? String(v).trim() : String(Math.round(n * 100) / 100); }
@@ -68,6 +77,8 @@
         var a = pick(old, f.keys), b = pick(inv, f.keys);
         if (norm(a, f.type) !== norm(b, f.type)) diffs.push({ label: f.label, from: show(a, f.type), to: show(b, f.type) });
       });
+      var stOld = payStatus(old), stNew = payStatus(inv);
+      if (stOld !== stNew) diffs.unshift({ label: 'Status tagihan', from: stOld, to: stNew, status: true });
       if (diffs.length) changed.push({ id: id, store: pick(inv, ['storeName', 'store_name']) || pick(old, ['storeName', 'store_name']), diffs: diffs });
       else same++;
     });
@@ -94,7 +105,8 @@
       changed: changed,
       unchanged: same,
       targetChanges: targetChanges,
-      targetNew: targetNew
+      targetNew: targetNew,
+      newlyPaid: changed.filter(function (c) { return c.diffs.some(function (d) { return d.status && d.to === 'Lunas'; }); }).length
     };
   }
 
@@ -103,8 +115,9 @@
       var dupDiff = diff.duplicates.filter(function (d) { return !d.identical; });
       var nothingChanges = !diff.added.length && !diff.changed.length && !diff.targetChanges.length && !diff.targetNew;
       var changedList = diff.changed.slice(0, 30).map(function (c) {
-        return '<li class="rounded-md bg-surface-2 border border-border-subtle p-2"><b class="text-text-primary">' + esc(c.id) + '</b> <span class="text-text-muted">· ' + esc(c.store || '-') + '</span>' +
-          '<ul class="mt-1 text-text-secondary">' + c.diffs.map(function (d) { return '<li>' + esc(d.label) + ': <span style="color:var(--status-danger)">' + esc(d.from) + '</span> → <b style="color:var(--status-success)">' + esc(d.to) + '</b></li>'; }).join('') + '</ul></li>';
+        var hasStatus = c.diffs.some(function (d) { return d.status; });
+        return '<li class="rounded-md bg-surface-2 border p-2" style="border-color:' + (hasStatus ? 'var(--status-success)' : 'color-mix(in srgb,var(--status-warning) 45%,transparent)') + ';background:color-mix(in srgb,var(--status-warning) 6%,transparent)"><b class="text-text-primary">' + esc(c.id) + '</b> <span class="text-text-muted">· ' + esc(c.store || '-') + '</span>' +
+          '<ul class="mt-1 text-text-secondary">' + c.diffs.map(function (d) { return '<li' + (d.status ? ' class="font-semibold" style="color:var(--text-primary)"' : '') + '>' + (d.status ? '★ ' : '') + esc(d.label) + ': <span style="color:var(--status-danger)">' + esc(d.from) + '</span> → <b style="color:var(--status-success)">' + esc(d.to) + '</b></li>'; }).join('') + '</ul></li>';
       }).join('') + (diff.changed.length > 30 ? '<li class="text-text-muted">…dan ' + (diff.changed.length - 30) + ' invoice lain</li>' : '');
       var targetList = diff.targetChanges.slice(0, 30).map(function (t) {
         return '<li>' + esc(t.name) + ' · ' + esc(t.period) + ': <span style="color:var(--status-danger)">' + esc(t.from) + '</span> → <b style="color:var(--status-success)">' + esc(t.to) + '</b> pcs</li>';
@@ -132,7 +145,7 @@
               '<p class="text-text-muted">Invoice ID yang sama muncul lebih dari sekali. Yang dipakai baris terakhir di file.' + (dupDiff.length ? ' ' + dupDiff.length + ' di antaranya isinya berbeda — cek dulu di Excel.' : ' Semua isinya sama persis.') + '</p>' +
               '<p class="mt-1 text-text-secondary">' + diff.duplicates.slice(0, 40).map(function (d) { return esc(d.id) + (d.identical ? '' : ' (beda isi)'); }).join(', ') + '</p></section>' : '<p class="text-text-muted">✓ Tidak ada invoice kedouble di file.</p>') +
             (diff.targetChanges.length ? '<section><h3 class="font-bold">Target sales yang berubah</h3><ul class="mt-1 flex flex-col gap-0.5 text-text-secondary">' + targetList + '</ul></section>' : '') +
-            (diff.changed.length ? '<section><h3 class="font-bold">Invoice yang nilainya berubah</h3><ul class="mt-1 flex flex-col gap-1.5">' + changedList + '</ul></section>' : '') +
+            (diff.changed.length ? '<section><h3 class="font-bold">Invoice yang nilainya berubah' + (diff.newlyPaid ? ' <span style="color:var(--status-success)">· ' + diff.newlyPaid + ' jadi Lunas</span>' : '') + '</h3><p class="text-text-muted">Perubahan ditandai: merah = nilai lama, hijau = nilai baru, ★ = status tagihan berubah.</p><ul class="mt-1 flex flex-col gap-1.5">' + changedList + '</ul></section>' : '') +
             (nothingChanges ? '<p class="text-text-muted">Tidak ada perubahan dibanding data sekarang.</p>' : '') +
           '</div>' +
           '<div class="flex justify-end gap-2 p-4 border-t border-border-subtle">' +
