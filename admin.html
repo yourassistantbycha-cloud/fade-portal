@@ -4477,7 +4477,7 @@
 
       function openSalesPerformance(salesName, focusBack) {
         if (!salesName || (session.role !== 'admin' && session.role !== 'sales_manager')) return;
-        if (session.role === 'sales_manager' && !FADE_ENGINE.isAruActiveSalesName(salesName)) return;
+        if (session.role === 'sales_manager' && !FADE_ENGINE.isManagerScopeName(salesName)) return;
         if (drawer.classList.contains('hidden')) drawerOpener = document.activeElement;
         kpiDrawerReturnState = null;
         document.getElementById('kpiStoreDirectoryBtn').classList.add('hidden');
