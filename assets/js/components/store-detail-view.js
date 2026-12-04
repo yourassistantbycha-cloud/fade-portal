@@ -41,7 +41,7 @@
   function tile(label, value, extraCls) {
     return '<div class="p-3 rounded-xl bg-surface-1 border border-border-subtle min-w-0">' +
       '<span class="block text-[10px] font-semibold uppercase tracking-wider text-text-muted">' + esc(label) + '</span>' +
-      '<strong class="mt-1 block text-base sm:text-lg font-bold tabular-nums truncate ' + (extraCls || 'text-text-primary') + '">' + esc(value) + '</strong></div>';
+      '<strong class="mt-1 block text-sm sm:text-[15px] font-bold tabular-nums truncate ' + (extraCls || 'text-text-primary') + '">' + esc(value) + '</strong></div>';
   }
 
   function section(title, body) {
@@ -71,7 +71,7 @@
     var picNow = nama(engine.getCurrentSalesName ? engine.getCurrentSalesName(latest) : (latest.salesSaatIni || latest.salesName));
     var onboard = nama(latest.salesHistoris || latest.sales_historis);
 
-    var html = '<div class="flex flex-col gap-5">';
+    var html = '<div class="flex flex-col gap-5 text-xs">';
 
     // Ringkasan
     html += '<div class="grid grid-cols-2 gap-2">' +
@@ -81,17 +81,17 @@
       tile('Sisa tagihan', rp(totalSisa), totalSisa > 0 ? 'text-status-danger' : 'text-status-success') +
       '</div>';
     html += '<div class="grid grid-cols-2 gap-2 text-xs">' +
-      '<div class="p-3 rounded-xl bg-surface-1 border border-border-subtle"><span class="block text-[10px] uppercase tracking-wider text-text-muted">PIC saat ini</span><strong class="text-text-primary">' + esc(picNow) + '</strong></div>' +
-      '<div class="p-3 rounded-xl bg-surface-1 border border-border-subtle"><span class="block text-[10px] uppercase tracking-wider text-text-muted">Sales onboard</span><strong class="text-text-primary">' + esc(onboard) + '</strong></div>' +
+      '<div class="p-3 rounded-xl bg-surface-1 border border-border-subtle"><span class="block text-[10px] uppercase tracking-wider text-text-muted">PIC saat ini</span><strong class="text-xs text-text-primary">' + esc(picNow) + '</strong></div>' +
+      '<div class="p-3 rounded-xl bg-surface-1 border border-border-subtle"><span class="block text-[10px] uppercase tracking-wider text-text-muted">Sales onboard</span><strong class="text-xs text-text-primary">' + esc(onboard) + '</strong></div>' +
       '</div>';
 
     // Riwayat pembelian bulanan
     var bulanRows = Object.keys(monthly).sort().reverse().map(function (key) {
       var r = monthly[key];
       return '<div class="flex items-center justify-between gap-3 px-3 py-2.5">' +
-        '<div class="min-w-0"><span class="block text-sm font-semibold text-text-primary">' + bulan(key) + '</span>' +
+        '<div class="min-w-0"><span class="block text-xs font-semibold text-text-primary">' + bulan(key) + '</span>' +
         '<span class="text-[11px] text-text-muted tabular-nums">' + r.count + ' invoice · ' + r.qty.toLocaleString('id-ID') + ' pcs</span></div>' +
-        '<strong class="text-sm text-text-primary tabular-nums whitespace-nowrap">' + rp(r.total) + '</strong></div>';
+        '<strong class="text-xs text-text-primary tabular-nums whitespace-nowrap">' + rp(r.total) + '</strong></div>';
     }).join('');
     html += section('Riwayat pembelian bulanan', '<div class="rounded-xl border border-border-subtle bg-surface-1 divide-y divide-border-subtle">' + (bulanRows || '<p class="p-3 text-xs text-text-muted">Belum ada pembelian.</p>') + '</div>');
 
@@ -101,9 +101,9 @@
       var src = reward.relatedInvoiceIds || reward.primaryInvoiceId || 'Invoice sumber tidak dicantumkan';
       var status = reward.salesStatus || reward.sourceStatus || 'Status belum dicantumkan';
       return '<div class="p-3 rounded-xl border border-border-subtle bg-surface-1 flex flex-col gap-2">' +
-        '<div class="flex items-start justify-between gap-3"><span class="text-sm font-semibold text-text-primary">' + esc(reward.programMonth || reward.sourceInvoiceMonth || 'Periode sumber') + '</span>' +
-        '<strong class="text-sm text-status-success tabular-nums whitespace-nowrap">' + rp(reward.totalReward) + '</strong></div>' +
-        '<div class="flex flex-wrap items-center justify-between gap-2"><span class="min-w-0 text-[11px] text-text-muted break-all">' + (code ? esc(code) + ' · ' : '') + esc(src) + '</span>' +
+        '<div class="flex items-start justify-between gap-3"><span class="text-xs font-semibold text-text-primary">' + esc(reward.programMonth || reward.sourceInvoiceMonth || 'Periode sumber') + '</span>' +
+        '<strong class="text-xs text-status-success tabular-nums whitespace-nowrap">' + rp(reward.totalReward) + '</strong></div>' +
+        '<div class="flex flex-wrap items-center justify-between gap-2"><span class="min-w-0 text-[10px] text-text-muted break-all">' + (code ? esc(code) + ' · ' : '') + esc(src) + '</span>' +
         '<span class="inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ' + rewardStatusClasses(status) + '">' + esc(status) + '</span></div></div>';
     }).join('') : '<p class="p-3 rounded-xl border border-border-subtle bg-surface-1 text-xs text-text-muted">Belum ada catatan reward untuk toko ini.</p>';
     html += section('Status reward toko', '<div class="flex flex-col gap-2">' + rewardHtml + '</div>');
@@ -118,20 +118,20 @@
       var histori = nama(inv.salesHistoris || inv.sales_historis);
       var limpahan = order !== '—' && pic !== '—' && order.toLowerCase() !== pic.toLowerCase();
       return '<article class="p-3 rounded-xl border border-border-subtle bg-surface-1 flex flex-col gap-2.5">' +
-        '<div class="flex items-start justify-between gap-2"><strong class="font-mono text-xs text-text-primary break-all">' + esc(id) + '</strong>' + statusChip(st) + '</div>' +
-        '<div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11px]">' +
+        '<div class="flex items-start justify-between gap-2"><strong class="font-mono text-[11px] text-text-primary break-all">' + esc(id) + '</strong>' + statusChip(st) + '</div>' +
+        '<div class="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[10.5px]">' +
           '<div><span class="block text-text-muted">Tanggal terbit</span><span class="text-text-primary">' + tgl(inv.invoice_date || inv.date) + '</span></div>' +
           '<div><span class="block text-text-muted">Tanggal bayar</span><span class="text-text-primary">' + tgl(inv.last_payment_date || inv.lastPaymentDate) + '</span></div>' +
           '<div><span class="block text-text-muted">Nilai invoice</span><strong class="text-text-primary tabular-nums">' + rp(st.revenue) + '</strong></div>' +
           '<div><span class="block text-text-muted">Sisa tagihan</span><strong class="tabular-nums ' + (st.sisa > 0 ? 'text-status-danger' : 'text-status-success') + '">' + rp(st.sisa) + '</strong></div>' +
         '</div>' +
-        '<div class="pt-2 border-t border-border-subtle grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-text-secondary">' +
+        '<div class="pt-2 border-t border-border-subtle grid grid-cols-2 gap-x-3 gap-y-1 text-[10.5px] text-text-secondary">' +
           '<span>Histori: <b class="text-text-primary font-semibold">' + esc(histori) + '</b></span>' +
           '<span>Order: <b class="text-text-primary font-semibold">' + esc(order) + '</b></span>' +
           '<span>Penagih: <b class="text-text-primary font-semibold">' + esc(penagih) + '</b></span>' +
           '<span>PIC: <b class="text-text-primary font-semibold">' + esc(pic) + '</b>' + (limpahan ? ' <span class="ml-1 rounded-full border px-1.5 py-px text-[9px] font-semibold" style="' + tint('--color-accent', 12) + '">LIMPAHAN</span>' : '') + '</span>' +
         '</div>' +
-        '<button type="button" data-store-invoice="' + esc(id) + '" class="self-end min-h-9 px-3 rounded-lg border border-border-subtle text-[11px] font-semibold text-accent hover:bg-surface-2 transition-colors">Lihat detail →</button>' +
+        '<button type="button" data-store-invoice="' + esc(id) + '" class="self-end min-h-8 px-3 rounded-lg border border-border-subtle text-[11px] font-semibold text-accent hover:bg-surface-2 transition-colors">Lihat detail →</button>' +
         '</article>';
     }).join('');
     html += section('Riwayat invoice', '<div class="flex flex-col gap-2">' + (invHtml || '<p class="p-3 text-xs text-text-muted">Belum ada invoice.</p>') + '</div>');
