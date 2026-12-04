@@ -17,13 +17,13 @@
     aru: 'SLS-ARU', ismail: 'SLS-ISM', nurdin: 'SLS-NUR', niko: 'SLS-NIK',
     dimas: 'SLS-DIM', aryo: 'SLS-ARY', risma: 'SLS-RIS', ronald: 'SLS-ROL',
     roland: 'SLS-ROL', akim: 'SLS-AKI', aldy: 'SLS-ALD', mey: 'SLS-MEY',
-    rudin: 'SLS-RUD', 'sales bandung (tba)': 'SLS-TBA'
+    rudin: 'SLS-NUR', 'sales bandung (tba)': 'SLS-TBA' // "Rudin" = salah tulis Nurdin
   };
   var KNOWN_SALES_USERNAMES = {
     aru: 'sm_fade', ismail: 'sales_ismail', nurdin: 'sales_nurdin', niko: 'sales_niko',
     dimas: 'sales_dimas', aryo: 'sales_aryo', risma: 'sales_risma', ronald: 'sales_ronald',
     roland: 'sales_ronald', akim: 'sales_akim', aldy: 'sales_aldy', mey: 'sales_mey',
-    rudin: 'sales_rudin'
+    rudin: 'sales_nurdin'
   };
   var HISTORICAL_SALES = new Set(['ismail', 'dimas', 'aryo', 'risma', 'mey']);
 
