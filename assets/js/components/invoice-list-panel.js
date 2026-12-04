@@ -38,7 +38,7 @@
       var st = eng.evaluateInvoiceState(inv, asOf);
       var id = inv.invoice_id || inv.id || '-';
       var lunas = st.sisa <= 0;
-      var tone = lunas ? 'var(--status-success)' : (st.bisaDitagihkan ? 'var(--status-danger)' : 'var(--status-warning)');
+      var tone = lunas ? 'var(--status-success)' : ((st.status === 'Terlambat Bayar' || st.hariTerlambat > 0) ? 'var(--status-danger)' : 'var(--status-warning)');
       var statusText = lunas ? 'Lunas' : (st.isPartial ? 'Bayar sebagian' : st.status) + (st.hariTerlambat ? ' · ' + st.hariTerlambat + ' hari' : '');
       var rincian = inv.rincianProduk || inv.productName || '';
       var pic = eng.getCurrentSalesName(inv), order = eng.getOrderSalesName(inv);
