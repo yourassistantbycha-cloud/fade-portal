@@ -3473,6 +3473,8 @@
 
       if (desktopNotifBtn && desktopNotifPopover) {
         desktopNotifBtn.addEventListener('click', function (e) {
+          var notifWrapper = document.getElementById('desktopNotifWrapper');
+          if (notifWrapper && desktopNotifPopover.parentElement !== notifWrapper) notifWrapper.appendChild(desktopNotifPopover);
           e.stopPropagation();
           var isHidden = desktopNotifPopover.classList.toggle('hidden');
           desktopNotifBtn.setAttribute('aria-expanded', !isHidden);
@@ -3483,6 +3485,9 @@
       if (mobileNotifBtn && desktopNotifPopover) {
         mobileNotifBtn.addEventListener('click', function (e) {
           e.stopPropagation();
+          // Revisi 4 Des: di HP pembungkus desktop tersembunyi (display:none), jadi popover dipindah ke body dulu.
+          if (desktopNotifPopover.parentElement !== document.body) document.body.appendChild(desktopNotifPopover);
+          desktopNotifPopover.style.zIndex = '60';
           var isHidden = desktopNotifPopover.classList.toggle('hidden');
           mobileNotifBtn.setAttribute('aria-expanded', !isHidden);
           if (desktopNotifBtn) desktopNotifBtn.setAttribute('aria-expanded', !isHidden);
