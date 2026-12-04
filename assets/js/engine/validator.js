@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
 
-  var DEFAULT_CUTOFF = '2026-11-22';
+  var DEFAULT_CUTOFF = '2026-11-30';
 
   // Helper date parsing and validation
   function parseDateIso(val) {

@@ -438,7 +438,7 @@
           { ym: '2026-08', startDate: '2026-08-01', endDate: '2026-08-31', date: '2026-08-31', label: 'Agu' },
           { ym: '2026-09', startDate: '2026-09-01', endDate: '2026-09-30', date: '2026-09-30', label: 'Sep' },
           { ym: '2026-10', startDate: '2026-10-01', endDate: '2026-10-31', date: '2026-10-31', label: 'Okt' },
-          { ym: '2026-11', startDate: '2026-11-01', endDate: '2026-11-22', date: '2026-11-22', label: 'Nov' }
+          { ym: '2026-11', startDate: '2026-11-01', endDate: '2026-11-30', date: '2026-11-30', label: 'Nov' }
         ];
         var runningCum = 0;
         return months.map(function (m) {
@@ -472,7 +472,7 @@
           buckets.push({ date: cIso, label: this.formatShortDate(cIso), startDate: cIso, endDate: cIso });
         }
       } else {
-        var rangeEnd = '2026-11-22';
+        var rangeEnd = '2026-11-30';
         var rangeDays = this.activeTimeframe === '90D' ? 90 : 30;
         var rangeEndMs = new Date(rangeEnd + 'T00:00:00Z').getTime();
         var rangeStartMs = rangeEndMs - ((rangeDays - 1) * 24 * 60 * 60 * 1000);
@@ -587,7 +587,7 @@
           } else if (this.currentMode === 'ytd') {
             periodEl.textContent = 'Jun – Nov 2026 (YTD)';
           } else {
-            var periodEnd = '2026-11-22';
+            var periodEnd = '2026-11-30';
             var dayCount = this.activeTimeframe === '90D' ? 90 : 30;
             var periodStart = new Date(new Date(periodEnd + 'T00:00:00Z').getTime() - ((dayCount - 1) * 24 * 60 * 60 * 1000)).toISOString().slice(0, 10);
             periodEl.textContent = this.formatShortDate(periodStart) + ' – ' + this.formatShortDate(periodEnd) + ' (' + dayCount + ' Hari)';
@@ -735,7 +735,7 @@
         } else if (this.currentMode === 'custom' && this.customStart && this.customEnd) {
           periodEl.textContent = this.formatCustomRange();
         } else {
-          var periodEnd = '2026-11-22';
+          var periodEnd = '2026-11-30';
           var dayCount = this.activeTimeframe === '90D' ? 90 : 30;
           var periodStart = new Date(new Date(periodEnd + 'T00:00:00Z').getTime() - ((dayCount - 1) * 24 * 60 * 60 * 1000)).toISOString().slice(0, 10);
           periodEl.textContent = this.formatShortDate(periodStart) + ' – ' + this.formatShortDate(periodEnd) + ' (' + dayCount + ' Hari)';

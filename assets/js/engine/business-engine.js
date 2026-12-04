@@ -133,7 +133,7 @@
 
   // Period Boundaries Resolver (Bulanan, YTD, or Custom Date Range)
   function resolvePeriod(periode, mode, snapshotCutoff, startDate, endDate) {
-    snapshotCutoff = snapshotCutoff || '2026-11-22';
+    snapshotCutoff = snapshotCutoff || '2026-11-30';
 
     if (mode === 'custom' && startDate && endDate) {
       var dari = startDate <= endDate ? startDate : endDate;
@@ -247,7 +247,7 @@
     var selectedSales = options.selectedSales || 'all';
     var mode = options.mode || 'bulan';
     var periode = options.periode || '2026-11';
-    var snapshot = options.snapshot || '2026-11-22';
+    var snapshot = options.snapshot || '2026-11-30';
 
     var pContext = resolvePeriod(periode, mode, snapshot, options.startDate, options.endDate);
     var currentPicInvoices = filterByScope(invoices, role, userSales, selectedSales);

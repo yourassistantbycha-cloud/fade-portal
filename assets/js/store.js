@@ -319,7 +319,7 @@
     var addAmt = Math.max(0, Number(amount || 0));
     var updated = normalizeInvoiceRecord(Object.assign({}, inv, {
       paidTotal: currentPaid + addAmt,
-      lastPaymentDate: paymentDate || '2026-11-22'
+      lastPaymentDate: paymentDate || '2026-11-30'
     }));
     list[idx] = updated;
     saveInvoices(list);

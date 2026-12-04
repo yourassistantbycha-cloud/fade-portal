@@ -194,7 +194,7 @@
       periodInvoices: options.periodInvoices || [],
       allInvoices: options.allInvoices || [],
       rewards: options.rewards || [],
-      snapshot: options.snapshot || '2026-11-22',
+      snapshot: options.snapshot || '2026-11-30',
       onInvoice: options.onInvoice,
       query: '',
       storeName: '',
