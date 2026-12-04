@@ -36,7 +36,7 @@
     return unit ? qtyPaid * unit : 0;
   }
 
-  function render(groups, invoices) {
+  function render(groups, invoices, allGroups) {
     var prices = priceMaps(invoices);
     var lunas = 0, sebagian = 0, belum = 0, nLunas = 0, nSebagian = 0, qtyTitip = 0, qtyBayar = 0;
     groups.forEach(function (g) {
@@ -45,45 +45,51 @@
       qtyTitip += Number(g.qtyConsigned || 0);
       qtyBayar += Number(g.qtyPaid || 0);
       belum += Number(g.valueRemaining || 0);
+    });
+    (allGroups || groups).forEach(function (g) {
+      var paid = g.hasValuePaid ? Number(g.valuePaid || 0) : g.items.reduce(function (s2, row) { return s2 + itemPaidValue(row, prices); }, 0);
       if (g.paymentStatus === 'paid') { lunas += paid; nLunas++; }
       else if (g.paymentStatus === 'partial') { sebagian += paid; nSebagian++; }
     });
-    var tile = function (label, value, cls) {
-      return '<article class="min-w-0 rounded-lg border border-border-subtle bg-surface-2 px-3 py-3"><p class="text-[10px] text-text-muted">' + esc(label) + '</p><p class="mt-1 truncate text-sm font-semibold tabular-nums ' + (cls || 'text-text-primary') + '">' + esc(value) + '</p></article>';
+    var qtySisa = groups.reduce(function (n, g) { return n + Number(g.qtyRemaining || 0); }, 0);
+    var sel = document.getElementById('consignmentPaymentFilter');
+    var active = sel ? sel.value : 'all';
+    var box = 'min-w-0 rounded-xl border border-border-subtle bg-surface-2 p-4 flex flex-col';
+    var label = function (t) { return '<p class="text-[10px] font-semibold uppercase tracking-wider text-text-muted">' + esc(t) + '</p>'; };
+    var tile = function (t, value, caption, valueCls) {
+      return '<article class="' + box + '">' + label(t) +
+        '<p class="mt-2 text-lg font-bold tabular-nums truncate ' + (valueCls || 'text-text-primary') + '">' + esc(value) + '</p>' +
+        '<p class="mt-auto pt-2 text-[11px] text-text-muted">' + esc(caption) + '</p></article>';
     };
-    var active = (document.getElementById('consignmentPaymentFilter') || {}).value || 'all';
-    var filterBtn = function (key, label, sub, value) {
+    var pick = function (key, t, n, value) {
       var on = active === key;
-      return '<button type="button" data-consignment-filter="' + key + '" aria-pressed="' + on + '" title="Tampilkan toko berstatus ' + esc(label) + '" class="group w-full flex items-baseline justify-between gap-2 rounded-md px-1.5 -mx-1.5 py-1 text-left cursor-pointer transition-colors hover:bg-surface-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent' + (on ? ' bg-surface-1 ring-1 ring-accent' : '') + '">' +
-        '<span class="text-text-secondary group-hover:text-accent">' + esc(label) + ' <span class="text-[10px] text-text-muted">· ' + esc(sub) + '</span></span>' +
-        '<strong class="tabular-nums whitespace-nowrap text-text-primary group-hover:text-accent">' + rp(value) + ' <span aria-hidden="true" class="text-[10px] font-medium text-text-muted group-hover:text-accent">↗</span></strong></button>';
+      return '<button type="button" data-consignment-pick="' + key + '" aria-pressed="' + on + '" title="Tampilkan toko ' + esc(t.toLowerCase()) + '" ' +
+        'class="w-full flex items-baseline justify-between gap-2 rounded-lg px-2 py-1.5 -mx-2 text-left transition-colors cursor-pointer hover:bg-surface-hover ' + (on ? 'bg-surface-hover ring-1 ring-accent' : '') + '">' +
+        '<span class="text-text-secondary">' + esc(t) + ' <span class="text-[10px] text-text-muted">· ' + n + ' toko</span></span>' +
+        '<strong class="tabular-nums whitespace-nowrap text-text-primary">' + rp(value) + ' <span class="text-accent">›</span></strong></button>';
     };
-    var card = '<article class="col-span-2 xl:col-span-1 xl:row-span-1 min-w-0 rounded-lg border border-border-subtle bg-surface-2 px-3 py-3 flex flex-col">' +
-      '<p class="text-[10px] font-semibold uppercase tracking-wider text-text-muted">Nilai Terbayar</p>' +
-      '<p class="mt-1 text-lg font-bold tabular-nums text-text-primary">' + rp(lunas + sebagian) + '</p>' +
-      '<div class="mt-2 pt-2 border-t border-border-subtle flex flex-col gap-0.5 text-[11px]">' +
-        filterBtn('paid', 'Lunas', nLunas + ' toko', lunas) +
-        filterBtn('partial', 'Bayar sebagian', nSebagian + ' toko', sebagian) +
-      '</div>' +
-      (active === 'paid' || active === 'partial' ? '<button type="button" data-consignment-filter="all" class="mt-1.5 self-start text-[10px] font-semibold text-accent hover:underline cursor-pointer">Tampilkan semua toko</button>' : '') +
-      '</article>';
-    return tile('Total Qty Consigned', qtyTitip.toLocaleString('id-ID') + ' pcs') +
-      tile('Qty Terbayar', qtyBayar.toLocaleString('id-ID') + ' pcs') +
-      tile('Nilai Sisa Consignment', groups.length ? rp(belum) : '—', 'text-status-danger') + card;
+    var pct = qtyTitip > 0 ? (qtyBayar / qtyTitip * 100).toFixed(1).replace('.', ',') + '% dari titipan' : '—';
+    var card = '<article class="' + box + '">' + label('Nilai Terbayar') +
+      '<p class="mt-2 text-lg font-bold tabular-nums text-text-primary">' + rp(lunas + sebagian) + '</p>' +
+      '<div class="mt-auto pt-2 border-t border-border-subtle flex flex-col text-[11px]">' +
+        pick('paid', 'Lunas', nLunas, lunas) + pick('partial', 'Bayar sebagian', nSebagian, sebagian) +
+      '</div></article>';
+    return tile('Total Qty Consigned', qtyTitip.toLocaleString('id-ID') + ' pcs', groups.length + ' toko') +
+      tile('Qty Terbayar', qtyBayar.toLocaleString('id-ID') + ' pcs', pct) +
+      tile('Nilai Sisa Consignment', groups.length ? rp(belum) : '—', qtySisa.toLocaleString('id-ID') + ' pcs belum terbayar', 'text-status-danger') + card;
   }
 
-  // Klik Lunas / Bayar sebagian = filter tabel Consignment (klik lagi untuk kembali ke semua).
+  // Klik Lunas / Bayar sebagian = filter status pembayaran (klik lagi untuk kembali ke semua).
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest && e.target.closest('[data-consignment-filter]');
+    var btn = e.target.closest && e.target.closest('[data-consignment-pick]');
     if (!btn) return;
-    var select = document.getElementById('consignmentPaymentFilter');
-    if (!select) return;
-    var key = btn.getAttribute('data-consignment-filter');
-    select.value = select.value === key ? 'all' : key;
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-    var table = document.getElementById('consignmentTableBody') || document.getElementById('consignmentMobileList');
-    var target = table && (table.closest('section, .rounded-xl, div') || table);
-    if (target && key !== 'all') setTimeout(function () { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+    var sel = document.getElementById('consignmentPaymentFilter');
+    if (!sel) return;
+    var key = btn.getAttribute('data-consignment-pick');
+    sel.value = sel.value === key ? 'all' : key;
+    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    var list = document.getElementById('consignmentSummary');
+    if (list && sel.value !== 'all') list.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
   root.FADE_CONSIGNMENT_KPI = { render: render };
