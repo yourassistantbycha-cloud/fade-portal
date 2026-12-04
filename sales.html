@@ -1213,7 +1213,7 @@
   <!-- ==================================================================== -->
   <script src="./assets/js/engine/validator.js?v=20261204a"></script>
   <script src="./assets/js/engine/master-data-importer.js?v=20261204b"></script>
-  <script src="./assets/js/engine/business-engine.js?v=20261204h"></script>
+  <script src="./assets/js/engine/business-engine.js?v=20261204i"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./assets/js/fade-config.js?v=20261204b"></script>
   <script src="./assets/js/store.js?v=20261204b"></script>
@@ -1222,7 +1222,7 @@
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
   <script src="./assets/js/components/handover-view.js?v=20261204e"></script>
   <script src="./assets/js/components/invoice-list-panel.js?v=20261204e"></script>
-  <script src="./assets/js/components/store-detail-view.js?v=20261204g"></script>
+  <script src="./assets/js/components/store-detail-view.js?v=20261204h"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
   <script>
     (async function () {
@@ -1360,7 +1360,7 @@
         } else if (evalState.status === 'Terlambat Bayar') {
           badge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-status-danger/15 text-status-danger">Terlambat' + (evalState.hariTerlambat ? ' (' + evalState.hariTerlambat + 'h)' : '') + '</span>';
         } else {
-          badge = evalState.bisaDitagihkan ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border" style="color:var(--status-danger);border-color:color-mix(in srgb,var(--status-danger) 35%,transparent);background:color-mix(in srgb,var(--status-danger) 12%,transparent)">Jatuh Tempo Hari Ini</span>' : (!evalState.dueDate ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-2 text-text-secondary border border-border-default">Jatuh Tempo Belum Ditentukan</span>' : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-2 text-text-secondary border border-border-default">Belum Jatuh Tempo</span>');
+          badge = evalState.bisaDitagihkan ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border" style="color:var(--status-danger);border-color:color-mix(in srgb,var(--status-danger) 35%,transparent);background:color-mix(in srgb,var(--status-danger) 12%,transparent)">Jatuh Tempo Hari Ini</span>' : (!evalState.dueDate ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-2 text-text-secondary border border-border-default">Belum Jatuh Tempo (waktu jatuh tempo belum ditentukan)</span>' : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-2 text-text-secondary border border-border-default">Belum Jatuh Tempo</span>');
         }
         return badge;
       }

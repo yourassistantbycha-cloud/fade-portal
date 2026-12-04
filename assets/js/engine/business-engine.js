@@ -79,8 +79,8 @@
   // Label status untuk tampilan: jatuh tempo tepat di tanggal posisi = sudah siap ditagih.
   function statusLabel(st) {
     if (!st) return '';
-    if (st.sisa > 0 && !st.dueDate) return 'Jatuh Tempo Belum Ditentukan';
     if (st.status === 'Belum Jatuh Tempo' && st.bisaDitagihkan) return 'Jatuh Tempo Hari Ini';
+    if (st.sisa > 0 && !st.dueDate) return 'Belum Jatuh Tempo (waktu jatuh tempo belum ditentukan)';
     return st.status;
   }
   function isDueOrLate(st) {
