@@ -466,11 +466,14 @@
     var periodOutstandingTo = pContext.sampai < portfolioAsOf ? pContext.sampai : portfolioAsOf;
     var periodBisaDitagihkan = 0;
     var periodBelumJatuhTempo = 0;
+    var periodPartialOutstanding = 0;
+    var periodPartialCount = 0;
     currentPicInvoices.forEach(function (i) {
       var invDate = i.invoice_date || i.date || i.tanggal || i.d;
       if (!invDate || invDate < pContext.dari || invDate > periodOutstandingTo) return;
       var st = evaluateInvoiceState(i, portfolioAsOf);
       if (st.sisa <= 0) return;
+      if (st.isPartial) { periodPartialOutstanding += st.sisa; periodPartialCount++; }
       if (st.bisaDitagihkan) periodBisaDitagihkan += st.sisa;
       else periodBelumJatuhTempo += st.sisa;
     });
@@ -592,6 +595,8 @@
       periodBisaDitagihkan: periodBisaDitagihkan,
       periodBelumJatuhTempo: periodBelumJatuhTempo,
       periodTotalOutstanding: periodBisaDitagihkan + periodBelumJatuhTempo,
+      periodPartialOutstanding: periodPartialOutstanding,
+      periodPartialCount: periodPartialCount,
       periodOutstandingRange: { dari: pContext.dari, sampai: periodOutstandingTo },
       invoiceOutstandingCount: invoiceOutstandingCount,
       invoiceTerlambatCount: invoiceTerlambatCount,

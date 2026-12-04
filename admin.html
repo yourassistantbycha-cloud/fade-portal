@@ -20,7 +20,7 @@
     #storeSearchDetail section:last-child th,
     #storeSearchDetail section:last-child td { white-space: nowrap; }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204m">
+  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204n">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -322,6 +322,10 @@
               <button id="kpiBelumJatuhTempoSub" type="button" class="outstanding-filter-link w-full flex items-baseline justify-between text-left hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded-md transition-colors" title="Lihat piutang yang belum jatuh tempo">
                 <span class="outstanding-filter-label text-text-muted font-medium">Piutang Tempo Berjalan</span>
                 <span id="kpiBelumJatuhTempoVal" class="outstanding-filter-value font-semibold text-text-secondary tabular-nums whitespace-nowrap">Rp --</span>
+              </button>
+              <button id="kpiPartialSub" type="button" class="outstanding-filter-link w-full flex items-baseline justify-between text-left hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded-md transition-colors" title="Lihat invoice yang baru dibayar sebagian (sisa tagihannya)">
+                <span class="outstanding-filter-label text-text-muted font-medium">Sisa Bayar Sebagian <span id="kpiPartialCount" class="text-[10px]"></span></span>
+                <span id="kpiPartialVal" class="outstanding-filter-value font-semibold tabular-nums whitespace-nowrap" style="color:var(--status-warning)">Rp --</span>
               </button>
               <button id="kpiOutstandingTotalFilter" type="button" class="outstanding-filter-link w-full flex items-baseline justify-between text-left hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent rounded-md transition-colors" title="Lihat total seluruh piutang">
                 <span class="outstanding-filter-label text-text-muted font-medium">Total Outstanding</span>
@@ -1161,7 +1165,7 @@
   <script src="./assets/js/engine/validator.js?v=20261204a"></script>
   <script src="./assets/js/engine/excel-importer.js?v=20261204a"></script>
   <script src="./assets/js/engine/master-data-importer.js?v=20261204b"></script>
-  <script src="./assets/js/engine/business-engine.js?v=20261204j"></script>
+  <script src="./assets/js/engine/business-engine.js?v=20261204k"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./assets/js/fade-config.js?v=20261204b"></script>
   <script src="./assets/js/store.js?v=20261204b"></script>
@@ -2297,6 +2301,8 @@
         var elTempoVal = document.getElementById('kpiBelumJatuhTempoVal');
         if (elTempoVal) {
           elTempoVal.textContent = 'Rp ' + summary.periodBelumJatuhTempo.toLocaleString('id-ID');
+          var elPartialVal = document.getElementById('kpiPartialVal');
+          if (elPartialVal) { elPartialVal.textContent = 'Rp ' + summary.periodPartialOutstanding.toLocaleString('id-ID'); document.getElementById('kpiPartialCount').textContent = '· ' + summary.periodPartialCount + ' inv'; }
         } else {
           document.getElementById('kpiBelumJatuhTempoSub').textContent = 'Tempo: Rp ' + summary.belumJatuhTempo.toLocaleString('id-ID');
         }
@@ -4396,8 +4402,8 @@
 
         if (kpiType === 'outstanding') {
           var portfolioAsOf = FADE_TODAY;
-          var activeOutstandingFilter = ['overdue', 'upcoming'].indexOf(outstandingFilter) !== -1 ? outstandingFilter : 'all';
-          var outstandingTitles = { all: 'Rincian Invoice Outstanding', overdue: 'Piutang Jatuh Tempo · Siap Ditagih', upcoming: 'Piutang Tempo Berjalan' };
+          var activeOutstandingFilter = ['overdue', 'upcoming', 'partial'].indexOf(outstandingFilter) !== -1 ? outstandingFilter : 'all';
+          var outstandingTitles = { all: 'Rincian Invoice Outstanding', overdue: 'Piutang Jatuh Tempo · Siap Ditagih', upcoming: 'Piutang Tempo Berjalan', partial: 'Sisa Tagihan Bayar Sebagian' };
           drawerTitle.textContent = outstandingTitles[activeOutstandingFilter];
           var outstandingRange = currentOutstandingRange();
           drawerSubtitle.textContent = 'Saldo PIC sekarang · posisi per ' + portfolioAsOf + (fullPortfolio ? ' · semua invoice' : ' · invoice ' + formatOutstandingRange(outstandingRange));
@@ -4408,6 +4414,7 @@
             if (!fullPortfolio && (invDate < outstandingRange.dari || invDate > outstandingRange.sampai)) return false;
             if (activeOutstandingFilter === 'overdue') return state.bisaDitagihkan;
             if (activeOutstandingFilter === 'upcoming') return !state.bisaDitagihkan;
+            if (activeOutstandingFilter === 'partial') return state.isPartial;
             return true;
           });
           var outstandingSum = outstandingList.reduce(function (sum, inv) { return sum + FADE_ENGINE.evaluateInvoiceState(inv, portfolioAsOf).sisa; }, 0);
@@ -4417,7 +4424,7 @@
             '<div class="flex items-baseline justify-between gap-3"><span class="text-xs text-text-muted">Total pada daftar ini · ' + outstandingList.length.toLocaleString('id-ID') + ' invoice</span><strong class="text-lg font-bold tabular-nums text-text-primary">Rp ' + outstandingSum.toLocaleString('id-ID') + '</strong></div>' +
             '<label class="flex items-center gap-3 text-xs text-text-secondary"><span class="shrink-0">Tampilkan</span>' +
             '<select id="adminOutstandingFilter" class="min-h-10 flex-1 rounded-md border border-border-default bg-surface-2 px-3 text-sm text-text-primary">' +
-            '<option value="all">Semua Outstanding</option><option value="overdue">Jatuh tempo · siap ditagih</option><option value="upcoming">Tempo berjalan</option></select></label>';
+            '<option value="all">Semua Outstanding</option><option value="overdue">Jatuh tempo · siap ditagih</option><option value="upcoming">Tempo berjalan</option><option value="partial">Bayar sebagian (sisa tagihan)</option></select></label>';
           drawerContent.appendChild(outstandingHead);
           var outstandingSelect = outstandingHead.querySelector('select');
           outstandingSelect.value = activeOutstandingFilter;
@@ -4871,6 +4878,8 @@
           openDrawer('outstanding', true, undefined, 'upcoming');
         });
       }
+      var elPartial = document.getElementById('kpiPartialSub');
+      if (elPartial) elPartial.addEventListener('click', function (e) { e.stopPropagation(); openDrawer('outstanding', true, undefined, 'partial'); });
       var elOutVal = document.getElementById('kpiOutstandingTotalFilter');
       if (elOutVal) {
         elOutVal.addEventListener('click', function (e) {
