@@ -580,9 +580,9 @@
       achievement: achievementPct,
       // Revisi 02 Des #6: Collection = uang masuk pada periode dibanding total tagihan
       // yang menjadi tanggung jawab cakupan ini (uang masuk + sisa outstanding PIC).
-      collectionTarget: collectionAchievement(totalPayments, totalOutstanding).target,
-      collectionAchievement: collectionAchievement(totalPayments, totalOutstanding).pct,
-      averageAchievement: averageOf([achievementPct, collectionAchievement(totalPayments, totalOutstanding).pct])
+      collectionTarget: collectionAchievement(totalPayments, periodBisaDitagihkan + periodBelumJatuhTempo).target,
+      collectionAchievement: collectionAchievement(totalPayments, periodBisaDitagihkan + periodBelumJatuhTempo).pct,
+      averageAchievement: averageOf([achievementPct, collectionAchievement(totalPayments, periodBisaDitagihkan + periodBelumJatuhTempo).pct])
     };
   }
 
