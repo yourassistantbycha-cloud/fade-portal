@@ -4734,6 +4734,9 @@
         }
         var invoice = FADE_STORE.getInvoices().find(function (item) { return (item.id || item.invoice_id) === invoiceId; });
         if (!invoice) return;
+        // Revisi 4 Des: klik invoice di rincian KPI langsung membuka detail invoice lengkap (tanpa ringkasan).
+        openInvoiceRewardDrawer(invoiceId);
+        return;
         var state = FADE_ENGINE.evaluateInvoiceState(invoice, FADE_TODAY);
         var pic = getInvoicePicHandover(invoice);
         drawerTitle.textContent = 'Ringkasan Invoice';
