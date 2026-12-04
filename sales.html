@@ -24,7 +24,7 @@
       body { background: #fff !important; color: #000 !important; }
     }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-sales.css?v=20261204i">
+  <link rel="stylesheet" href="./assets/css/tw-sales.css?v=20261204j">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -271,7 +271,8 @@
             </button>
             <div class="mt-3 pt-2 border-t border-border-subtle flex flex-col gap-1.5 text-[11px] sm:text-xs">
               <button id="kpiPembayaranOwnBtn" type="button" class="min-h-[44px] lg:min-h-0 w-full flex items-baseline justify-between gap-2 text-left leading-tight rounded-md cursor-pointer hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" aria-label="Lihat rincian pembayaran order sendiri"><span>Order sendiri</span><strong id="kpiPembayaranOwnVal" class="tabular-nums whitespace-nowrap">Rp --</strong></button>
-              <button id="kpiPembayaranHandoverBtn" type="button" class="min-h-[44px] lg:min-h-0 w-full flex items-baseline justify-between gap-2 text-left leading-tight rounded-md cursor-pointer hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" aria-label="Lihat rincian pembayaran hasil limpahan"><span>Hasil limpahan <span id="kpiHandoverCount" class="text-[10px] text-text-muted"></span></span><strong id="kpiPembayaranHandoverVal" class="tabular-nums whitespace-nowrap">Rp --</strong></button>
+              <button id="kpiPembayaranHandoverPayBtn" type="button" class="min-h-[44px] lg:min-h-0 w-full flex items-baseline justify-between gap-2 text-left leading-tight rounded-md cursor-pointer hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" aria-label="Lihat rincian pembayaran hasil limpahan"><span>Hasil limpahan</span><strong id="kpiPembayaranHandoverVal" class="tabular-nums whitespace-nowrap">Rp --</strong></button>
+              <button id="kpiHandoverOpenBtn" type="button" class="min-h-[44px] lg:min-h-0 w-full flex items-baseline justify-between gap-2 text-left leading-tight rounded-md cursor-pointer hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" aria-label="Lihat invoice limpahan yang belum lunas"><span class="text-text-muted">Limpahan belum lunas <span id="kpiHandoverCount" class="text-[10px]"></span></span><strong id="kpiHandoverOpenVal" class="tabular-nums whitespace-nowrap text-status-danger">Rp --</strong></button>
               <button id="kpiPembayaranUnknownBtn" type="button" class="hidden min-h-[44px] lg:min-h-0 w-full items-baseline justify-between gap-2 text-left leading-tight rounded-md cursor-pointer hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" aria-label="Lihat rincian pembayaran belum terpetakan"><span>Belum terpetakan</span><strong id="kpiPembayaranUnknownVal" class="tabular-nums whitespace-nowrap">Rp --</strong></button>
               <div class="pt-1.5 border-t border-border-subtle flex items-baseline justify-between gap-2"><span class="text-text-muted">Achievement Collection</span><strong id="kpiCollectionAch" class="font-semibold text-text-primary tabular-nums">--%</strong></div>
             </div>
@@ -1527,7 +1528,12 @@
           orderEmptyNote.textContent = 'Tidak ada invoice order pada periode ini.' + (lastOrderDate ? ' Order terakhir: ' + new Date(lastOrderDate + 'T00:00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + '. Ubah periode untuk melihat riwayat.' : '');
         }
         var rpShort = function (n) { n = Number(n) || 0; return n >= 1e9 ? 'Rp ' + (n / 1e9).toFixed(2).replace('.', ',') + ' M' : (n >= 1e6 ? 'Rp ' + (n / 1e6).toFixed(1).replace('.', ',') + ' jt' : 'Rp ' + n.toLocaleString('id-ID')); };
-        document.getElementById('kpiPembayaranVal').textContent = summary.paymentDataAvailable ? rpShort(summary.pembayaranMasuk) + ' / ' + rpShort(summary.collectionTarget) : 'Belum tersedia';
+        var collectionValEl = document.getElementById('kpiPembayaranVal');
+        if (summary.paymentDataAvailable) {
+          collectionValEl.innerHTML = '<span data-collection-part="paid" class="hover:text-accent" title="Lihat pembayaran yang sudah masuk">' + rpShort(summary.pembayaranMasuk) + '</span> / <span data-collection-part="target" class="hover:text-accent" title="Lihat tagihan yang belum lunas">' + rpShort(summary.collectionTarget) + '</span>';
+        } else {
+          collectionValEl.textContent = 'Belum tersedia';
+        }
         document.getElementById('kpiPembayaranVal').title = summary.paymentDataAvailable ? 'Rp ' + summary.pembayaranMasuk.toLocaleString('id-ID') + ' dari Rp ' + summary.collectionTarget.toLocaleString('id-ID') : '';
         ['own', 'handover', 'unknown'].forEach(function (group) {
           var suffix = group === 'own' ? 'Own' : (group === 'handover' ? 'Handover' : 'Unknown');
@@ -1536,12 +1542,10 @@
         if (window.FADE_HANDOVER) {
           var handoverRows = FADE_HANDOVER.list(FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), 'sales', session.salesName, session.salesName), '2026-11-30');
           var handoverInfo = FADE_HANDOVER.summarize(handoverRows);
-          document.getElementById('kpiHandoverCount').textContent = '· ' + handoverInfo.count + ' inv' + (handoverInfo.open ? ' (' + handoverInfo.open + ' belum lunas)' : '');
-          // Revisi 4 Des: nilai Hasil limpahan = total sisa invoice limpahan yang belum lunas (tanggung jawab PIC).
-          var handoverPaidByPic = summary.paymentDataAvailable ? summary.paymentOriginTotals.handover : 0;
-          var handoverValEl = document.getElementById('kpiPembayaranHandoverVal');
-          handoverValEl.textContent = 'Rp ' + handoverInfo.openValue.toLocaleString('id-ID');
-          handoverValEl.title = 'Sisa tagihan limpahan belum lunas' + (handoverPaidByPic ? ' · sudah ditagih PIC: Rp ' + handoverPaidByPic.toLocaleString('id-ID') : '');
+          document.getElementById('kpiHandoverCount').textContent = '· ' + handoverInfo.open + ' dari ' + handoverInfo.count + ' inv';
+          // Revisi 4 Des: Hasil limpahan = pembayaran limpahan (Order sendiri + Hasil limpahan = total Collection).
+          // Baris "Limpahan belum lunas" = total sisa invoice limpahan yang menjadi tanggung jawab PIC.
+          document.getElementById('kpiHandoverOpenVal').textContent = 'Rp ' + handoverInfo.openValue.toLocaleString('id-ID');
         }
         var unknownPaymentBtn = document.getElementById('kpiPembayaranUnknownBtn');
         unknownPaymentBtn.classList.toggle('hidden', !summary.paymentOriginTotals.unknown);
@@ -3128,7 +3132,7 @@
         });
       });
 
-      document.getElementById('kpiPembayaranHandoverBtn').addEventListener('click', function (event) {
+      document.getElementById('kpiHandoverOpenBtn').addEventListener('click', function (event) {
         event.stopPropagation();
         FADE_HANDOVER.open({
           invoices: FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), 'sales', session.salesName, session.salesName),
@@ -3138,7 +3142,15 @@
         });
       });
 
-      [['kpiPembayaranTotalBtn', 'all'], ['kpiPembayaranOwnBtn', 'own'], ['kpiPembayaranUnknownBtn', 'unknown']].forEach(function (entry) {
+      document.getElementById('kpiPembayaranTotalBtn').addEventListener('click', function (event) {
+        if (event.target.closest('[data-collection-part="target"]')) {
+          event.stopImmediatePropagation();
+          event.stopPropagation();
+          openOutstandingDrawer('all');
+        }
+      }, true);
+
+      [['kpiPembayaranTotalBtn', 'all'], ['kpiPembayaranOwnBtn', 'own'], ['kpiPembayaranHandoverPayBtn', 'handover'], ['kpiPembayaranUnknownBtn', 'unknown']].forEach(function (entry) {
         document.getElementById(entry[0]).addEventListener('click', function (event) {
           event.stopPropagation();
           openKpiDrilldownPage('pembayaran', entry[1]);
