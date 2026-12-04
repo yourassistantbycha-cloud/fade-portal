@@ -20,7 +20,7 @@
     #storeSearchDetail section:last-child th,
     #storeSearchDetail section:last-child td { white-space: nowrap; }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204n">
+  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204o">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -1175,6 +1175,7 @@
   <script src="./assets/js/components/handover-view.js?v=20261204e"></script>
   <script src="./assets/js/components/invoice-list-panel.js?v=20261204f"></script>
   <script src="./assets/js/components/welcome-greeting.js?v=20261204a"></script>
+  <script src="./assets/js/components/upload-change-preview.js?v=20261204a"></script>
   <script src="./assets/js/components/store-detail-view.js?v=20261204h"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
   <script src="./assets/js/vendor/xlsx-reader.js?v=20261204a"></script>
@@ -3481,6 +3482,18 @@
             if (!hasImportRecords) throw new Error('Tidak ada baris master valid yang dapat diperbarui. Data sebelumnya tetap dipertahankan.');
 
               var unassignedConsignmentSales = Array.from(new Set(unassignedConsignmentRows.map(function (row) { return row.sourceSalesName || 'No Sales'; })));
+            // Revisi 4 Des: cek data kedouble + pratinjau perubahan; admin harus konfirmasi sebelum data disimpan.
+            if (window.FADE_UPLOAD_PREVIEW) {
+              var uploadDiff = FADE_UPLOAD_PREVIEW.compare({
+                newInvoices: newInvoices,
+                oldInvoices: FADE_STORE.getInvoices(),
+                newTargets: newTargets,
+                oldTargets: FADE_STORE.getTargets()
+              });
+              newInvoices = uploadDiff.dedupedInvoices;
+              var uploadApproved = await FADE_UPLOAD_PREVIEW.confirm(uploadDiff);
+              if (!uploadApproved) throw new Error('Upload dibatalkan. Data sebelumnya tetap dipertahankan, tidak ada yang diubah.');
+            }
             var uploadId = 'upl_' + Date.now();
             var uploadResult = await FADE_STORE.saveUploadWithSnapshotAsync(newInvoices, {
               id: uploadId,
