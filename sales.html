@@ -24,7 +24,7 @@
       body { background: #fff !important; color: #000 !important; }
     }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-sales.css?v=20261204f">
+  <link rel="stylesheet" href="./assets/css/tw-sales.css?v=20261204g">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -271,7 +271,7 @@
             </button>
             <div class="mt-3 pt-2 border-t border-border-subtle flex flex-col gap-1.5 text-[11px] sm:text-xs">
               <button id="kpiPembayaranOwnBtn" type="button" class="min-h-[44px] lg:min-h-0 w-full flex items-baseline justify-between gap-2 text-left leading-tight rounded-md cursor-pointer hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" aria-label="Lihat rincian pembayaran order sendiri"><span>Order sendiri</span><strong id="kpiPembayaranOwnVal" class="tabular-nums whitespace-nowrap">Rp --</strong></button>
-              <button id="kpiPembayaranHandoverBtn" type="button" class="min-h-[44px] lg:min-h-0 w-full flex items-baseline justify-between gap-2 text-left leading-tight rounded-md cursor-pointer hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" aria-label="Lihat rincian pembayaran hasil limpahan"><span>Hasil limpahan</span><strong id="kpiPembayaranHandoverVal" class="tabular-nums whitespace-nowrap">Rp --</strong></button>
+              <button id="kpiPembayaranHandoverBtn" type="button" class="min-h-[44px] lg:min-h-0 w-full flex items-baseline justify-between gap-2 text-left leading-tight rounded-md cursor-pointer hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" aria-label="Lihat rincian pembayaran hasil limpahan"><span>Hasil limpahan <span id="kpiHandoverCount" class="text-[10px] text-text-muted"></span></span><strong id="kpiPembayaranHandoverVal" class="tabular-nums whitespace-nowrap">Rp --</strong></button>
               <button id="kpiPembayaranUnknownBtn" type="button" class="hidden min-h-[44px] lg:min-h-0 w-full items-baseline justify-between gap-2 text-left leading-tight rounded-md cursor-pointer hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" aria-label="Lihat rincian pembayaran belum terpetakan"><span>Belum terpetakan</span><strong id="kpiPembayaranUnknownVal" class="tabular-nums whitespace-nowrap">Rp --</strong></button>
               <div class="pt-1.5 border-t border-border-subtle flex items-baseline justify-between gap-2"><span class="text-text-muted">Achievement Collection</span><strong id="kpiCollectionAch" class="font-semibold text-text-primary tabular-nums">--%</strong></div>
             </div>
@@ -1218,6 +1218,7 @@
   <script src="./assets/js/supabase-auth.js?v=20261202d"></script>
   <script src="./assets/js/components/store-drawer.js?v=20261204a"></script>
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
+  <script src="./assets/js/components/handover-view.js?v=20261204a"></script>
   <script src="./assets/js/components/store-detail-view.js?v=20261204c"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
   <script>
@@ -1530,6 +1531,11 @@
           var suffix = group === 'own' ? 'Own' : (group === 'handover' ? 'Handover' : 'Unknown');
           document.getElementById('kpiPembayaran' + suffix + 'Val').textContent = summary.paymentDataAvailable ? 'Rp ' + summary.paymentOriginTotals[group].toLocaleString('id-ID') : 'Belum tersedia';
         });
+        if (window.FADE_HANDOVER) {
+          var handoverRows = FADE_HANDOVER.list(FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), 'sales', session.salesName, session.salesName), '2026-11-30');
+          var handoverInfo = FADE_HANDOVER.summarize(handoverRows);
+          document.getElementById('kpiHandoverCount').textContent = '· ' + handoverInfo.count + ' inv' + (handoverInfo.open ? ' (' + handoverInfo.open + ' belum lunas)' : '');
+        }
         var unknownPaymentBtn = document.getElementById('kpiPembayaranUnknownBtn');
         unknownPaymentBtn.classList.toggle('hidden', !summary.paymentOriginTotals.unknown);
         unknownPaymentBtn.classList.toggle('flex', !!summary.paymentOriginTotals.unknown);
@@ -3099,7 +3105,17 @@
         });
       });
 
-      [['kpiPembayaranTotalBtn', 'all'], ['kpiPembayaranOwnBtn', 'own'], ['kpiPembayaranHandoverBtn', 'handover'], ['kpiPembayaranUnknownBtn', 'unknown']].forEach(function (entry) {
+      document.getElementById('kpiPembayaranHandoverBtn').addEventListener('click', function (event) {
+        event.stopPropagation();
+        FADE_HANDOVER.open({
+          invoices: FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), 'sales', session.salesName, session.salesName),
+          asOf: '2026-11-30',
+          scopeLabel: session.salesName,
+          onInvoice: function (id) { openInvoiceDetailPage(id); }
+        });
+      });
+
+      [['kpiPembayaranTotalBtn', 'all'], ['kpiPembayaranOwnBtn', 'own'], ['kpiPembayaranUnknownBtn', 'unknown']].forEach(function (entry) {
         document.getElementById(entry[0]).addEventListener('click', function (event) {
           event.stopPropagation();
           openKpiDrilldownPage('pembayaran', entry[1]);
