@@ -24,7 +24,7 @@
       body { background: #fff !important; color: #000 !important; }
     }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-sales.css?v=20261204h">
+  <link rel="stylesheet" href="./assets/css/tw-sales.css?v=20261204i">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -252,10 +252,10 @@
               <span class="block text-[10px] sm:text-xs text-text-muted">QTY Pencapaian / QTY Target</span>
               <span id="kpiQtyVal" class="mt-0.5 block text-lg sm:text-2xl lg:text-3xl font-bold text-text-primary tabular-nums tracking-tight whitespace-nowrap">-- pcs</span>
             </div>
-            <div class="mt-3 border-t border-border-subtle pt-2 flex items-center justify-between gap-2 min-w-0">
-              <span class="text-[10px] sm:text-xs text-text-muted">Nilai Invoice</span>
+            <button id="kpiRevenueBtn" type="button" class="mt-3 border-t border-border-subtle pt-2 w-full flex items-center justify-between gap-2 min-w-0 text-left rounded-md cursor-pointer hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent" aria-label="Lihat rincian invoice pada Nilai Invoice">
+              <span class="text-[10px] sm:text-xs text-text-muted">Nilai Invoice <span aria-hidden="true">↗</span></span>
               <span id="kpiRevenueVal" class="text-xs sm:text-sm font-semibold text-text-primary tabular-nums whitespace-nowrap">Rp --</span>
-            </div>
+            </button>
             <div class="mt-1.5 flex items-center justify-between gap-2 text-[10px] sm:text-xs"><span class="text-text-muted">Achievement Penjualan</span><strong id="kpiQtyAch" class="font-semibold text-text-primary tabular-nums">--%</strong></div>
             <p id="kpiOrderEmptyNote" class="hidden mt-2 text-[11px] leading-snug text-text-secondary" aria-live="polite"></p>
           </div>
@@ -1220,6 +1220,7 @@
   <script src="./assets/js/components/store-drawer.js?v=20261204a"></script>
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
   <script src="./assets/js/components/handover-view.js?v=20261204a"></script>
+  <script src="./assets/js/components/invoice-list-panel.js?v=20261204a"></script>
   <script src="./assets/js/components/store-detail-view.js?v=20261204c"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
   <script>
@@ -1536,6 +1537,11 @@
           var handoverRows = FADE_HANDOVER.list(FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), 'sales', session.salesName, session.salesName), '2026-11-30');
           var handoverInfo = FADE_HANDOVER.summarize(handoverRows);
           document.getElementById('kpiHandoverCount').textContent = '· ' + handoverInfo.count + ' inv' + (handoverInfo.open ? ' (' + handoverInfo.open + ' belum lunas)' : '');
+          // Revisi 4 Des: nilai Hasil limpahan = total sisa invoice limpahan yang belum lunas (tanggung jawab PIC).
+          var handoverPaidByPic = summary.paymentDataAvailable ? summary.paymentOriginTotals.handover : 0;
+          var handoverValEl = document.getElementById('kpiPembayaranHandoverVal');
+          handoverValEl.textContent = 'Rp ' + handoverInfo.openValue.toLocaleString('id-ID');
+          handoverValEl.title = 'Sisa tagihan limpahan belum lunas' + (handoverPaidByPic ? ' · sudah ditagih PIC: Rp ' + handoverPaidByPic.toLocaleString('id-ID') : '');
         }
         var unknownPaymentBtn = document.getElementById('kpiPembayaranUnknownBtn');
         unknownPaymentBtn.classList.toggle('hidden', !summary.paymentOriginTotals.unknown);
@@ -3103,6 +3109,22 @@
             event.preventDefault();
             openKpiDrilldownPage(card.getAttribute('data-kpi'));
           }
+        });
+      });
+
+      document.getElementById('kpiRevenueBtn').addEventListener('click', function (event) {
+        event.stopPropagation();
+        var p = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+        var list = FADE_ENGINE.filterByAttribution(FADE_STORE.getInvoices(), 'order', 'sales', session.salesName, session.salesName).filter(function (inv) {
+          var d = inv.invoice_date || inv.date || '';
+          return d >= p.dari && d <= p.sampai;
+        });
+        FADE_INVOICE_PANEL.open({
+          title: 'Rincian Nilai Invoice',
+          subtitle: 'Berdasarkan sales yang order · ' + (p.label || (p.dari + ' s/d ' + p.sampai)),
+          invoices: list,
+          asOf: '2026-11-30',
+          onInvoice: function (id) { detailReturnHash = '#dashboard'; openInvoiceDetailPage(id); }
         });
       });
 
