@@ -76,6 +76,16 @@
     return attributions.length > 0 && attributions.every(isAruActiveSalesName);
   }
 
+  // Label status untuk tampilan: jatuh tempo tepat di tanggal posisi = sudah siap ditagih.
+  function statusLabel(st) {
+    if (!st) return '';
+    if (st.status === 'Belum Jatuh Tempo' && st.bisaDitagihkan) return 'Jatuh Tempo Hari Ini';
+    return st.status;
+  }
+  function isDueOrLate(st) {
+    return !!st && st.sisa > 0 && (st.status === 'Terlambat Bayar' || st.bisaDitagihkan || st.hariTerlambat > 0);
+  }
+
   // Invoice State calculation as of a specific date
   function evaluateInvoiceState(inv, asOfIso) {
     var asOfDate = d(asOfIso);
@@ -689,6 +699,8 @@
 
   var Engine = {
     evaluateInvoiceState: evaluateInvoiceState,
+    statusLabel: statusLabel,
+    isDueOrLate: isDueOrLate,
     resolvePeriod: resolvePeriod,
     filterByScope: filterByScope,
     filterByAttribution: filterByAttribution,

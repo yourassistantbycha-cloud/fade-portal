@@ -70,9 +70,9 @@
   function onKey(e) { if (e.key === 'Escape') close(); }
 
   function card(r, onInvoice) {
-    var tone = (!r.open ? 'var(--status-success)' : (r.state.isPartial ? 'var(--status-warning)' : ((r.state.status === 'Terlambat Bayar' || r.state.hariTerlambat > 0) ? 'var(--status-danger)' : 'var(--text-secondary)')));
+    var tone = (!r.open ? 'var(--status-success)' : (r.state.isPartial ? 'var(--status-warning)' : (E().isDueOrLate(r.state) ? 'var(--status-danger)' : 'var(--text-secondary)')));
     var chip = r.open
-      ? (r.state.isPartial ? 'Bayar sebagian' : (r.state.status || 'Belum bayar'))
+      ? (r.state.isPartial ? 'Bayar sebagian' : (E().statusLabel(r.state) || 'Belum bayar'))
       : 'Lunas';
     return '<button type="button" data-handover-invoice="' + esc(r.id) + '" class="w-full text-left p-3 rounded-lg bg-surface-2 border border-border-subtle hover:border-accent transition-colors flex flex-col gap-1.5">' +
       '<span class="flex items-start justify-between gap-2"><span class="min-w-0"><span class="block text-[13px] font-semibold text-text-primary truncate">' + esc(r.store) + '</span>' +
