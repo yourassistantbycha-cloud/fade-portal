@@ -25,13 +25,17 @@
     return s || '—';
   }
 
+  function tint(varName, pct) {
+    return 'background:color-mix(in srgb, var(' + varName + ') ' + pct + '%, transparent);border-color:color-mix(in srgb, var(' + varName + ') 35%, transparent);color:var(' + varName + ')';
+  }
+
   function statusChip(state) {
-    var label, cls;
-    if (state.sisa <= 0) { label = 'Lunas'; cls = 'bg-status-success/10 text-status-success border-status-success/30'; }
-    else if (state.isPartial) { label = 'Bayar sebagian'; cls = 'bg-status-warning/10 text-status-warning border-status-warning/30'; }
-    else if (state.status === 'Terlambat Bayar') { label = 'Terlambat ' + (state.hariTerlambat || 0) + ' hari'; cls = 'bg-status-danger/10 text-status-danger border-status-danger/30'; }
-    else { label = 'Belum jatuh tempo'; cls = 'bg-surface-2 text-text-secondary border-border-subtle'; }
-    return '<span class="shrink-0 inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ' + cls + '">' + esc(label) + '</span>';
+    var label, style;
+    if (state.sisa <= 0) { label = 'Lunas'; style = tint('--status-success', 12); }
+    else if (state.isPartial) { label = 'Bayar sebagian'; style = tint('--status-warning', 12); }
+    else if (state.status === 'Terlambat Bayar') { label = 'Terlambat ' + (state.hariTerlambat || 0) + ' hari'; style = tint('--status-danger', 12); }
+    else { label = 'Belum jatuh tempo'; style = ''; }
+    return '<span class="shrink-0 inline-flex items-center rounded-full border border-border-subtle bg-surface-2 text-text-secondary px-2 py-0.5 text-[10px] font-semibold"' + (style ? ' style="' + style + '"' : '') + '>' + esc(label) + '</span>';
   }
 
   function tile(label, value, extraCls) {
@@ -125,7 +129,7 @@
           '<span>Histori: <b class="text-text-primary font-semibold">' + esc(histori) + '</b></span>' +
           '<span>Order: <b class="text-text-primary font-semibold">' + esc(order) + '</b></span>' +
           '<span>Penagih: <b class="text-text-primary font-semibold">' + esc(penagih) + '</b></span>' +
-          '<span>PIC: <b class="text-text-primary font-semibold">' + esc(pic) + '</b>' + (limpahan ? ' <span class="ml-1 rounded-full bg-accent/10 text-accent px-1.5 py-px text-[9px] font-semibold">LIMPAHAN</span>' : '') + '</span>' +
+          '<span>PIC: <b class="text-text-primary font-semibold">' + esc(pic) + '</b>' + (limpahan ? ' <span class="ml-1 rounded-full border px-1.5 py-px text-[9px] font-semibold" style="' + tint('--color-accent', 12) + '">LIMPAHAN</span>' : '') + '</span>' +
         '</div>' +
         '<button type="button" data-store-invoice="' + esc(id) + '" class="self-end min-h-9 px-3 rounded-lg border border-border-subtle text-[11px] font-semibold text-accent hover:bg-surface-2 transition-colors">Lihat detail →</button>' +
         '</article>';
