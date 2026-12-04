@@ -14,13 +14,20 @@
     return isNaN(dt) ? String(iso) : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
   }
 
-  function list(invoices, asOf) {
+  // range (opsional): { dari, sampai }. Belum lunas = invoice terbit di rentang; sudah lunas = dibayar lunas di rentang.
+  function list(invoices, asOf, range) {
     var eng = E();
     return (invoices || []).filter(function (inv) {
       var date = inv.invoice_date || inv.date || '';
       if (asOf && date > asOf) return false;
       var pic = eng.getCurrentSalesName(inv), order = eng.getOrderSalesName(inv);
       return pic && order && pic.toLowerCase() !== order.toLowerCase();
+    }).filter(function (inv) {
+      if (!range) return true;
+      var st = eng.evaluateInvoiceState(inv, asOf);
+      var ref = st.sisa > 0 ? (inv.invoice_date || inv.date || '') : (inv.last_payment_date || inv.lastPaymentDate || inv.tglBayarTerakhir || inv.invoice_date || inv.date || '');
+      ref = String(ref).slice(0, 10);
+      return ref >= range.dari && ref <= range.sampai;
     }).map(function (inv) {
       var st = eng.evaluateInvoiceState(inv, asOf);
       var total = Number(inv.invoice_total_idr != null ? inv.invoice_total_idr : (inv.invoiceTotal != null ? inv.invoiceTotal : (inv.revenue || 0)));
@@ -34,6 +41,7 @@
         collector: eng.getPaymentSalesName(inv),
         historical: eng.canonicalSalesName(inv.salesHistoris || inv.sales_historis || ''),
         total: total,
+        qty: Number(inv.qty || 0),
         paid: Number(inv.paid_total_idr != null ? inv.paid_total_idr : (inv.paidTotal || 0)),
         lastPay: inv.last_payment_date || inv.lastPaymentDate || inv.tglBayarTerakhir || '',
         sisa: st.sisa,
@@ -44,9 +52,9 @@
   }
 
   function summarize(rows) {
-    var s = { count: rows.length, open: 0, openValue: 0, closed: 0, closedValue: 0 };
+    var s = { count: rows.length, open: 0, openValue: 0, openQty: 0, closed: 0, closedValue: 0, closedQty: 0 };
     rows.forEach(function (r) {
-      if (r.open) { s.open++; s.openValue += r.sisa; } else { s.closed++; s.closedValue += r.paid; }
+      if (r.open) { s.open++; s.openValue += r.sisa; s.openQty += r.qty; } else { s.closed++; s.closedValue += r.paid; s.closedQty += r.qty; }
     });
     return s;
   }
@@ -62,13 +70,13 @@
   function onKey(e) { if (e.key === 'Escape') close(); }
 
   function card(r, onInvoice) {
-    var tone = !r.open ? 'var(--status-success)' : ((r.state.status === 'Terlambat Bayar' || r.state.hariTerlambat > 0) ? 'var(--status-danger)' : 'var(--status-warning)');
+    var tone = (!r.open ? 'var(--status-success)' : (r.state.isPartial ? 'var(--status-warning)' : ((r.state.status === 'Terlambat Bayar' || r.state.hariTerlambat > 0) ? 'var(--status-danger)' : 'var(--text-secondary)')));
     var chip = r.open
       ? (r.state.isPartial ? 'Bayar sebagian' : (r.state.status || 'Belum bayar'))
       : 'Lunas';
     return '<button type="button" data-handover-invoice="' + esc(r.id) + '" class="w-full text-left p-3 rounded-lg bg-surface-2 border border-border-subtle hover:border-accent transition-colors flex flex-col gap-1.5">' +
       '<span class="flex items-start justify-between gap-2"><span class="min-w-0"><span class="block text-[13px] font-semibold text-text-primary truncate">' + esc(r.store) + '</span>' +
-      '<span class="block text-[11px] text-text-muted">' + esc(r.id) + ' · ' + esc(fmtDate(r.date)) + '</span></span>' +
+      '<span class="block text-[11px] text-text-muted">' + esc(r.id) + ' · ' + esc(fmtDate(r.date)) + ' · ' + r.qty.toLocaleString('id-ID') + ' pcs</span></span>' +
       '<span class="shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold" style="color:' + tone + ';border-color:color-mix(in srgb,' + tone + ' 35%,transparent);background:color-mix(in srgb,' + tone + ' 10%,transparent)">' + esc(chip) + '</span></span>' +
       '<span class="grid grid-cols-2 gap-x-3 gap-y-0.5 text-[11px] text-text-secondary">' +
         '<span>Order: <b class="text-text-primary font-semibold">' + esc(r.order) + '</b></span>' +
@@ -84,7 +92,7 @@
 
   function open(opts) {
     close();
-    var rows = list(opts.invoices, opts.asOf);
+    var rows = list(opts.invoices, opts.asOf, opts.range);
     var s = summarize(rows);
     var openRows = rows.filter(function (r) { return r.open; });
     var closedRows = rows.filter(function (r) { return !r.open; });
@@ -102,13 +110,13 @@
       '<div class="bg-surface-1 border-l border-border-subtle text-text-primary" style="width:min(560px,100%);height:100%;display:flex;flex-direction:column">' +
         '<div class="flex items-start justify-between gap-3 p-4 border-b border-border-subtle">' +
           '<div class="min-w-0"><h2 class="text-base font-bold">Hasil Limpahan' + (opts.scopeLabel ? ' · ' + esc(opts.scopeLabel) : '') + '</h2>' +
-          '<p class="text-[11px] text-text-muted">Invoice yang order-nya dibuat sales lain, PIC sekarang di akun ini · posisi per ' + esc(fmtDate(opts.asOf)) + '</p></div>' +
+          '<p class="text-[11px] text-text-muted">Invoice yang order-nya dibuat sales lain, PIC sekarang di akun ini · ' + (opts.range ? esc(fmtDate(opts.range.dari)) + ' – ' + esc(fmtDate(opts.range.sampai)) + ' · ' : '') + 'posisi per ' + esc(fmtDate(opts.asOf)) + '</p></div>' +
           '<button type="button" data-handover-close class="shrink-0 rounded-md border border-border-subtle px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary">Tutup</button>' +
         '</div>' +
         '<div class="grid grid-cols-3 gap-2 p-4 border-b border-border-subtle text-[11px]">' +
-          '<div class="rounded-lg bg-surface-2 border border-border-subtle p-2.5"><p class="text-text-muted">Total limpahan</p><p class="mt-1 text-sm font-bold tabular-nums">' + s.count + ' invoice</p></div>' +
-          '<div class="rounded-lg bg-surface-2 border border-border-subtle p-2.5"><p class="text-text-muted">Belum lunas · achievement</p><p class="mt-1 text-sm font-bold tabular-nums" style="color:var(--status-danger)">' + s.open + ' · ' + rp(s.openValue) + '</p></div>' +
-          '<div class="rounded-lg bg-surface-2 border border-border-subtle p-2.5"><p class="text-text-muted">Lunas sebelum hand over</p><p class="mt-1 text-sm font-bold tabular-nums">' + s.closed + ' · ' + rp(s.closedValue) + '</p></div>' +
+          '<div class="rounded-lg bg-surface-2 border border-border-subtle p-2.5"><p class="text-text-muted">Total limpahan</p><p class="mt-1 text-sm font-bold tabular-nums">' + s.count + ' invoice</p><p class="text-text-muted tabular-nums">' + (s.openQty + s.closedQty).toLocaleString('id-ID') + ' pcs</p></div>' +
+          '<div class="rounded-lg bg-surface-2 border border-border-subtle p-2.5"><p class="text-text-muted">Belum lunas · achievement</p><p class="mt-1 text-sm font-bold tabular-nums" style="color:var(--status-danger)">' + s.open + ' · ' + rp(s.openValue) + '</p><p class="text-text-muted tabular-nums">' + s.openQty.toLocaleString('id-ID') + ' pcs</p></div>' +
+          '<div class="rounded-lg bg-surface-2 border border-border-subtle p-2.5"><p class="text-text-muted">Sudah lunas · ditinjau</p><p class="mt-1 text-sm font-bold tabular-nums">' + s.closed + ' · ' + rp(s.closedValue) + '</p><p class="text-text-muted tabular-nums">' + s.closedQty.toLocaleString('id-ID') + ' pcs</p></div>' +
         '</div>' +
         '<div class="flex-1 overflow-y-auto p-4 flex flex-col gap-5">' +
           section('Belum lunas · masuk achievement PIC', 'Penagihan dilimpahkan ke PIC sekarang. Sisa tagihan ini dihitung di target & achievement Collection PIC.', openRows) +

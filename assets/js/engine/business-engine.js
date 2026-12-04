@@ -440,6 +440,19 @@
 
     var totalOutstanding = bisaDitagihkan + belumJatuhTempo;
 
+    // Revisi 4 Des: outstanding per rentang periode terpilih (invoice terbit di periode, saldo per snapshot).
+    var periodOutstandingTo = pContext.sampai < portfolioAsOf ? pContext.sampai : portfolioAsOf;
+    var periodBisaDitagihkan = 0;
+    var periodBelumJatuhTempo = 0;
+    currentPicInvoices.forEach(function (i) {
+      var invDate = i.invoice_date || i.date || i.tanggal || i.d;
+      if (!invDate || invDate < pContext.dari || invDate > periodOutstandingTo) return;
+      var st = evaluateInvoiceState(i, portfolioAsOf);
+      if (st.sisa <= 0) return;
+      if (st.bisaDitagihkan) periodBisaDitagihkan += st.sisa;
+      else periodBelumJatuhTempo += st.sisa;
+    });
+
     // Target and Achievement
     var targetValue = 0;
     var targetStatus = 'not_set';
@@ -554,6 +567,10 @@
       bisaDitagihkan: bisaDitagihkan,
       belumJatuhTempo: belumJatuhTempo,
       totalOutstanding: totalOutstanding,
+      periodBisaDitagihkan: periodBisaDitagihkan,
+      periodBelumJatuhTempo: periodBelumJatuhTempo,
+      periodTotalOutstanding: periodBisaDitagihkan + periodBelumJatuhTempo,
+      periodOutstandingRange: { dari: pContext.dari, sampai: periodOutstandingTo },
       invoiceOutstandingCount: invoiceOutstandingCount,
       invoiceTerlambatCount: invoiceTerlambatCount,
       tokoUnikCount: uniqueStores.size,

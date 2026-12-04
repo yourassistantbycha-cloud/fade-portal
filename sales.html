@@ -24,7 +24,7 @@
       body { background: #fff !important; color: #000 !important; }
     }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-sales.css?v=20261204j">
+  <link rel="stylesheet" href="./assets/css/tw-sales.css?v=20261204k">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -1213,16 +1213,16 @@
   <!-- ==================================================================== -->
   <script src="./assets/js/engine/validator.js?v=20261204a"></script>
   <script src="./assets/js/engine/master-data-importer.js?v=20261204b"></script>
-  <script src="./assets/js/engine/business-engine.js?v=20261204d"></script>
+  <script src="./assets/js/engine/business-engine.js?v=20261204e"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./assets/js/fade-config.js?v=20261204b"></script>
   <script src="./assets/js/store.js?v=20261204b"></script>
   <script src="./assets/js/supabase-auth.js?v=20261204a"></script>
   <script src="./assets/js/components/store-drawer.js?v=20261204a"></script>
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
-  <script src="./assets/js/components/handover-view.js?v=20261204c"></script>
-  <script src="./assets/js/components/invoice-list-panel.js?v=20261204c"></script>
-  <script src="./assets/js/components/store-detail-view.js?v=20261204d"></script>
+  <script src="./assets/js/components/handover-view.js?v=20261204d"></script>
+  <script src="./assets/js/components/invoice-list-panel.js?v=20261204d"></script>
+  <script src="./assets/js/components/store-detail-view.js?v=20261204e"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
   <script>
     (async function () {
@@ -1360,7 +1360,7 @@
         } else if (evalState.status === 'Terlambat Bayar') {
           badge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-status-danger/15 text-status-danger">Terlambat' + (evalState.hariTerlambat ? ' (' + evalState.hariTerlambat + 'h)' : '') + '</span>';
         } else {
-          badge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border" style="color:var(--status-warning);border-color:color-mix(in srgb,var(--status-warning) 35%,transparent);background:color-mix(in srgb,var(--status-warning) 12%,transparent)">Belum Jatuh Tempo</span>';
+          badge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-2 text-text-secondary border border-border-default">Belum Jatuh Tempo</span>';
         }
         return badge;
       }
@@ -1540,7 +1540,7 @@
           document.getElementById('kpiPembayaran' + suffix + 'Val').textContent = summary.paymentDataAvailable ? 'Rp ' + summary.paymentOriginTotals[group].toLocaleString('id-ID') : 'Belum tersedia';
         });
         if (window.FADE_HANDOVER) {
-          var handoverRows = FADE_HANDOVER.list(FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), 'sales', session.salesName, session.salesName), '2026-11-30');
+          var handoverRows = FADE_HANDOVER.list(FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), 'sales', session.salesName, session.salesName), '2026-11-30', currentOutstandingRange());
           var handoverInfo = FADE_HANDOVER.summarize(handoverRows);
           document.getElementById('kpiHandoverCount').textContent = '· ' + handoverInfo.open + ' dari ' + handoverInfo.count + ' inv';
           // Revisi 4 Des: Hasil limpahan = pembayaran limpahan (Order sendiri + Hasil limpahan = total Collection).
@@ -1550,16 +1550,16 @@
         var unknownPaymentBtn = document.getElementById('kpiPembayaranUnknownBtn');
         unknownPaymentBtn.classList.toggle('hidden', !summary.paymentOriginTotals.unknown);
         unknownPaymentBtn.classList.toggle('flex', !!summary.paymentOriginTotals.unknown);
-        document.getElementById('kpiOutstandingVal').textContent = 'Rp ' + summary.totalOutstanding.toLocaleString('id-ID');
+        document.getElementById('kpiOutstandingVal').textContent = 'Rp ' + summary.periodTotalOutstanding.toLocaleString('id-ID');
         var elBisaVal = document.getElementById('kpiBisaDitagihVal');
         if (elBisaVal) {
-          elBisaVal.textContent = 'Rp ' + summary.bisaDitagihkan.toLocaleString('id-ID');
+          elBisaVal.textContent = 'Rp ' + summary.periodBisaDitagihkan.toLocaleString('id-ID');
         } else {
           document.getElementById('kpiBisaDitagihSub').textContent = 'Bisa Ditagih: Rp ' + summary.bisaDitagihkan.toLocaleString('id-ID');
         }
         var elTempoVal = document.getElementById('kpiBelumJatuhTempoVal');
         if (elTempoVal) {
-          elTempoVal.textContent = 'Rp ' + summary.belumJatuhTempo.toLocaleString('id-ID');
+          elTempoVal.textContent = 'Rp ' + summary.periodBelumJatuhTempo.toLocaleString('id-ID');
         } else {
           document.getElementById('kpiBelumJatuhTempoSub').textContent = 'Tempo: Rp ' + summary.belumJatuhTempo.toLocaleString('id-ID');
         }
@@ -1579,7 +1579,7 @@
         var asOfLabel = formatShortIdDate(summary.portfolioAsOf);
         document.getElementById('chartStatusSub').textContent = 'Semua invoice milik PIC sekarang sampai snapshot data';
         document.getElementById('chartStatusAsOf').textContent = asOfLabel;
-        document.getElementById('kpiOutstandingAsOf').textContent = asOfLabel;
+        document.getElementById('kpiOutstandingAsOf').textContent = asOfLabel + ' · invoice ' + formatOutstandingRange(summary.periodOutstandingRange);
 
         var statusItems = [
           ['chartPayLunasText', 'chartPayLunasBar', 'chartPayLunasPct', statusCounts.lunas],
@@ -2041,7 +2041,20 @@
       var outstandingDrawerOpener = null;
       var outstandingDrawerFilter = 'all';
 
-      function openOutstandingDrawer(filter) {
+      function formatOutstandingRange(range) {
+        if (!range) return '';
+        var f = function (iso) { var dt = new Date(iso + 'T00:00:00'); return isNaN(dt) ? iso : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }); };
+        return f(range.dari) + ' – ' + f(range.sampai);
+      }
+
+      function currentOutstandingRange() {
+        var p = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+        return { dari: p.dari, sampai: p.sampai < '2026-11-30' ? p.sampai : '2026-11-30' };
+      }
+
+      var outstandingDrawerFull = false;
+      function openOutstandingDrawer(filter, fullPortfolio) {
+        if (fullPortfolio !== undefined) outstandingDrawerFull = !!fullPortfolio;
         var drawer = document.getElementById('salesOutstandingDrawer');
         var backdrop = document.getElementById('salesOutstandingBackdrop');
         if (!drawer || !backdrop) return;
@@ -2055,11 +2068,13 @@
           mode: currentMode, periode: currentPeriod, snapshot: '2026-11-30', startDate: customStartDate, endDate: customEndDate
         });
         var asOf = summary.portfolioAsOf;
+        var outstandingRange = currentOutstandingRange();
         var outstanding = FADE_ENGINE.filterByAttribution(invoices, 'current', 'sales', session.salesName, session.salesName)
           .map(function (invoice) { return { invoice: invoice, state: FADE_ENGINE.evaluateInvoiceState(invoice, asOf) }; })
           .filter(function (entry) {
             var date = entry.invoice.invoice_date || entry.invoice.date || '';
             if (date > asOf || entry.state.sisa <= 0) return false;
+            if (!outstandingDrawerFull && (date < outstandingRange.dari || date > outstandingRange.sampai)) return false;
             if (outstandingDrawerFilter === 'overdue') return entry.state.bisaDitagihkan;
             if (outstandingDrawerFilter === 'upcoming') return !entry.state.bisaDitagihkan;
             return true;
@@ -2068,7 +2083,7 @@
         var total = outstanding.reduce(function (sum, entry) { return sum + entry.state.sisa; }, 0);
         var titles = { all: 'Rincian Outstanding', overdue: 'Piutang Jatuh Tempo · Siap Ditagih', upcoming: 'Piutang Tempo Berjalan' };
         document.getElementById('salesOutstandingTitle').textContent = titles[outstandingDrawerFilter];
-        document.getElementById('salesOutstandingSubtitle').textContent = outstanding.length.toLocaleString('id-ID') + ' invoice · posisi per ' + formatShortIdDate(asOf);
+        document.getElementById('salesOutstandingSubtitle').textContent = outstanding.length.toLocaleString('id-ID') + ' invoice · posisi per ' + formatShortIdDate(asOf) + (outstandingDrawerFull ? ' · semua invoice' : ' · invoice ' + formatOutstandingRange(outstandingRange));
         document.getElementById('salesOutstandingSummary').innerHTML = '<div class="flex items-baseline justify-between gap-3"><span class="text-xs text-text-muted">Total pada daftar ini</span><strong class="text-lg font-bold tabular-nums text-text-primary">Rp ' + total.toLocaleString('id-ID') + '</strong></div><label class="mt-3 flex items-center gap-2 text-xs text-text-secondary">Tampilkan<select id="salesOutstandingFilter" class="min-h-10 flex-1 rounded-lg border border-border-subtle bg-surface-2 px-3 text-xs text-text-primary"><option value="all">Semua Outstanding</option><option value="overdue">Jatuh tempo</option><option value="upcoming">Tempo berjalan</option></select></label>';
         var filterSelect = document.getElementById('salesOutstandingFilter');
         filterSelect.value = outstandingDrawerFilter;
@@ -2097,7 +2112,7 @@
             meta.textContent = id + ' · Terbit ' + formatShortIdDate(invoice.invoice_date || invoice.date) + ' · Jatuh tempo ' + formatShortIdDate(invoice.due_date || invoice.dueDate);
             var status = document.createElement('p');
             status.className = 'text-[11px] font-semibold';
-            status.style.color = (entry.state.status === 'Terlambat Bayar' || entry.state.hariTerlambat > 0) ? 'var(--status-danger)' : 'var(--status-warning)';
+            status.style.color = (false ? 'var(--status-success)' : (entry.state.isPartial ? 'var(--status-warning)' : ((entry.state.status === 'Terlambat Bayar' || entry.state.hariTerlambat > 0) ? 'var(--status-danger)' : 'var(--text-secondary)')));
             status.textContent = entry.state.status + (entry.state.hariTerlambat ? ' · terlambat ' + entry.state.hariTerlambat + ' hari' : '');
             var detail = document.createElement('button');
             detail.type = 'button';
@@ -2134,7 +2149,7 @@
       // FULL-PAGE KPI DRILL-DOWN RENDERER
       function openKpiDrilldownPage(kpiType, paymentGroup) {
         if ((kpiType || 'outstanding') === 'outstanding') {
-          openOutstandingDrawer();
+          openOutstandingDrawer('all', false);
           return;
         }
         activeDrillKpi = kpiType || 'outstanding';
@@ -3138,6 +3153,7 @@
         FADE_HANDOVER.open({
           invoices: FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), 'sales', session.salesName, session.salesName),
           asOf: '2026-11-30',
+          range: currentOutstandingRange(),
           scopeLabel: session.salesName,
           onInvoice: function (id) { openInvoiceDetailPage(id); }
         });
@@ -3147,7 +3163,7 @@
         if (event.target.closest('[data-collection-part="target"]')) {
           event.stopImmediatePropagation();
           event.stopPropagation();
-          openOutstandingDrawer('all');
+          openOutstandingDrawer('all', true);
         }
       }, true);
 
@@ -3162,14 +3178,14 @@
       if (elBisaDitagih) {
         elBisaDitagih.addEventListener('click', function (e) {
           e.stopPropagation();
-          openOutstandingDrawer('overdue');
+          openOutstandingDrawer('overdue', false);
         });
       }
       var elTempo = document.getElementById('kpiBelumJatuhTempoSub');
       if (elTempo) {
         elTempo.addEventListener('click', function (e) {
           e.stopPropagation();
-          openOutstandingDrawer('upcoming');
+          openOutstandingDrawer('upcoming', false);
         });
       }
       var elOutVal = document.getElementById('kpiOutstandingTotalFilter');

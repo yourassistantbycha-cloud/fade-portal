@@ -20,7 +20,7 @@
     #storeSearchDetail section:last-child th,
     #storeSearchDetail section:last-child td { white-space: nowrap; }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204i">
+  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204j">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -1157,16 +1157,16 @@
   <script src="./assets/js/engine/validator.js?v=20261204a"></script>
   <script src="./assets/js/engine/excel-importer.js?v=20261204a"></script>
   <script src="./assets/js/engine/master-data-importer.js?v=20261204b"></script>
-  <script src="./assets/js/engine/business-engine.js?v=20261204d"></script>
+  <script src="./assets/js/engine/business-engine.js?v=20261204e"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./assets/js/fade-config.js?v=20261204b"></script>
   <script src="./assets/js/store.js?v=20261204b"></script>
   <script src="./assets/js/supabase-auth.js?v=20261204a"></script>
   <script src="./assets/js/components/store-drawer.js?v=20261204a"></script>
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
-  <script src="./assets/js/components/handover-view.js?v=20261204c"></script>
-  <script src="./assets/js/components/invoice-list-panel.js?v=20261204c"></script>
-  <script src="./assets/js/components/store-detail-view.js?v=20261204d"></script>
+  <script src="./assets/js/components/handover-view.js?v=20261204d"></script>
+  <script src="./assets/js/components/invoice-list-panel.js?v=20261204d"></script>
+  <script src="./assets/js/components/store-detail-view.js?v=20261204e"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
   <script src="./assets/js/vendor/xlsx-reader.js?v=20261204a"></script>
   <script src="./assets/js/vendor/xlsx-writer.js?v=20261202a"></script>
@@ -2256,7 +2256,7 @@
           document.getElementById('kpiPembayaran' + suffix + 'Val').textContent = summary.paymentDataAvailable ? 'Rp ' + summary.paymentOriginTotals[group].toLocaleString('id-ID') : 'Belum tersedia';
         });
         if (window.FADE_HANDOVER) {
-          var handoverRows = FADE_HANDOVER.list(FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), session.role, session.salesName, currentSalesFilter), '2026-11-30');
+          var handoverRows = FADE_HANDOVER.list(FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), session.role, session.salesName, currentSalesFilter), '2026-11-30', currentOutstandingRange());
           var handoverInfo = FADE_HANDOVER.summarize(handoverRows);
           document.getElementById('kpiHandoverCount').textContent = '· ' + handoverInfo.open + ' dari ' + handoverInfo.count + ' inv';
           // Revisi 4 Des: Hasil limpahan = pembayaran limpahan (Order sendiri + Hasil limpahan = total Collection).
@@ -2266,16 +2266,16 @@
         var unknownPaymentBtn = document.getElementById('kpiPembayaranUnknownBtn');
         unknownPaymentBtn.classList.toggle('hidden', !summary.paymentOriginTotals.unknown);
         unknownPaymentBtn.classList.toggle('flex', !!summary.paymentOriginTotals.unknown);
-        document.getElementById('kpiOutstandingVal').textContent = 'Rp ' + summary.totalOutstanding.toLocaleString('id-ID');
+        document.getElementById('kpiOutstandingVal').textContent = 'Rp ' + summary.periodTotalOutstanding.toLocaleString('id-ID');
         var elBisaVal = document.getElementById('kpiBisaDitagihVal');
         if (elBisaVal) {
-          elBisaVal.textContent = 'Rp ' + summary.bisaDitagihkan.toLocaleString('id-ID');
+          elBisaVal.textContent = 'Rp ' + summary.periodBisaDitagihkan.toLocaleString('id-ID');
         } else {
           document.getElementById('kpiBisaDitagihSub').textContent = 'Bisa Ditagih: Rp ' + summary.bisaDitagihkan.toLocaleString('id-ID');
         }
         var elTempoVal = document.getElementById('kpiBelumJatuhTempoVal');
         if (elTempoVal) {
-          elTempoVal.textContent = 'Rp ' + summary.belumJatuhTempo.toLocaleString('id-ID');
+          elTempoVal.textContent = 'Rp ' + summary.periodBelumJatuhTempo.toLocaleString('id-ID');
         } else {
           document.getElementById('kpiBelumJatuhTempoSub').textContent = 'Tempo: Rp ' + summary.belumJatuhTempo.toLocaleString('id-ID');
         }
@@ -2312,7 +2312,7 @@
         var elStatusAsOf = document.getElementById('chartStatusAsOf');
         if (elStatusAsOf) elStatusAsOf.textContent = asOfLabel;
         var elOutstandingAsOf = document.getElementById('kpiOutstandingAsOf');
-        if (elOutstandingAsOf) elOutstandingAsOf.textContent = asOfLabel;
+        if (elOutstandingAsOf) elOutstandingAsOf.textContent = asOfLabel + ' · invoice ' + formatOutstandingRange(summary.periodOutstandingRange);
 
         var statusItems = [
           ['chartPayLunasText', 'chartPayLunasBar', 'chartPayLunasPct', statusCounts.lunas],
@@ -2590,7 +2590,7 @@
             } else if (evalState.status === 'Terlambat Bayar') {
               statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-status-danger/15 text-status-danger">Terlambat' + (evalState.hariTerlambat ? ' (' + evalState.hariTerlambat + 'h)' : '') + '</span>';
             } else {
-              statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border" style="color:var(--status-warning);border-color:color-mix(in srgb,var(--status-warning) 35%,transparent);background:color-mix(in srgb,var(--status-warning) 12%,transparent)">Belum Jatuh Tempo</span>';
+              statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-2 text-text-secondary border border-border-default">Belum Jatuh Tempo</span>';
             }
 
             var actionsHtml = '';
@@ -4327,7 +4327,18 @@
         document.getElementById('adminInvoiceDetailBackLabel').textContent = detailReturnHash === '#store-search' ? 'Kembali ke Pencarian Toko' : 'Kembali ke Invoice & Pembayaran';
       }
 
-      function openDrawer(kpiType, focusBack, paymentGroup, outstandingFilter) {
+      function formatOutstandingRange(range) {
+        if (!range) return '';
+        var f = function (iso) { var dt = new Date(iso + 'T00:00:00'); return isNaN(dt) ? iso : dt.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' }); };
+        return f(range.dari) + ' – ' + f(range.sampai);
+      }
+
+      function currentOutstandingRange() {
+        var p = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+        return { dari: p.dari, sampai: p.sampai < '2026-11-30' ? p.sampai : '2026-11-30' };
+      }
+
+      function openDrawer(kpiType, focusBack, paymentGroup, outstandingFilter, fullPortfolio) {
         if (drawer.classList.contains('hidden')) drawerOpener = document.activeElement;
         kpiDrawerReturnState = null;
         activePaymentGroup = kpiType === 'pembayaran' && ['own', 'handover', 'unknown'].indexOf(paymentGroup) !== -1 ? paymentGroup : 'all';
@@ -4367,11 +4378,13 @@
           var activeOutstandingFilter = ['overdue', 'upcoming'].indexOf(outstandingFilter) !== -1 ? outstandingFilter : 'all';
           var outstandingTitles = { all: 'Rincian Invoice Outstanding', overdue: 'Piutang Jatuh Tempo · Siap Ditagih', upcoming: 'Piutang Tempo Berjalan' };
           drawerTitle.textContent = outstandingTitles[activeOutstandingFilter];
-          drawerSubtitle.textContent = 'Saldo PIC sekarang · posisi per ' + portfolioAsOf;
+          var outstandingRange = currentOutstandingRange();
+          drawerSubtitle.textContent = 'Saldo PIC sekarang · posisi per ' + portfolioAsOf + (fullPortfolio ? ' · semua invoice' : ' · invoice ' + formatOutstandingRange(outstandingRange));
           var outstandingList = invoices.filter(function (i) {
             var invDate = i.invoice_date || i.date || '';
             var state = FADE_ENGINE.evaluateInvoiceState(i, portfolioAsOf);
             if (invDate > portfolioAsOf || state.sisa <= 0) return false;
+            if (!fullPortfolio && (invDate < outstandingRange.dari || invDate > outstandingRange.sampai)) return false;
             if (activeOutstandingFilter === 'overdue') return state.bisaDitagihkan;
             if (activeOutstandingFilter === 'upcoming') return !state.bisaDitagihkan;
             return true;
@@ -4400,7 +4413,7 @@
                 '</div>' +
                 '<div class="flex items-center justify-between text-text-muted text-[11px]">' +
                   '<span>' + esc(invNum) + ' · ' + esc(invDate) + '</span>' +
-                  '<span style="color:' + ((st.status === 'Terlambat Bayar' || st.hariTerlambat > 0) ? 'var(--status-danger)' : 'var(--status-warning)') + '">' + esc(st.isPartial ? ('Sebagian' + (st.hariTerlambat ? ' · terlambat ' + st.hariTerlambat + ' hari' : '')) : (st.status + (st.hariTerlambat ? ' · ' + st.hariTerlambat + ' hari' : ''))) + '</span>' +
+                  '<span style="color:' + (st.isPartial ? 'var(--status-warning)' : ((st.status === 'Terlambat Bayar' || st.hariTerlambat > 0) ? 'var(--status-danger)' : 'var(--text-secondary)')) + '">' + esc(st.isPartial ? ('Sebagian' + (st.hariTerlambat ? ' · terlambat ' + st.hariTerlambat + ' hari' : '')) : (st.status + (st.hariTerlambat ? ' · ' + st.hariTerlambat + ' hari' : ''))) + '</span>' +
                 '</div>' + settlHtml + rincianHtml + '<span class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-accent">Detail invoice <span aria-hidden="true">→</span></span>';
               card.addEventListener('click', function () { openKpiInvoiceDetail(invNum, kpiType); });
               card.addEventListener('keydown', function (event) {
@@ -4789,6 +4802,7 @@
         FADE_HANDOVER.open({
           invoices: FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), session.role, session.salesName, currentSalesFilter),
           asOf: '2026-11-30',
+          range: currentOutstandingRange(),
           scopeLabel: currentSalesFilter && currentSalesFilter !== 'all' ? currentSalesFilter : (session.role === 'admin' ? 'Semua sales' : 'Aru & tim aktif'),
           onInvoice: function (id) { openInvoiceFullPage(id, window.location.hash || '#dashboard'); }
         });
@@ -4798,7 +4812,7 @@
         if (event.target.closest('[data-collection-part="target"]')) {
           event.stopImmediatePropagation();
           event.stopPropagation();
-          openDrawer('outstanding', true);
+          openDrawer('outstanding', true, undefined, undefined, true);
         }
       }, true);
 
