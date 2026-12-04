@@ -1164,9 +1164,9 @@
   <script src="./assets/js/supabase-auth.js?v=20261204a"></script>
   <script src="./assets/js/components/store-drawer.js?v=20261204a"></script>
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
-  <script src="./assets/js/components/handover-view.js?v=20261204a"></script>
-  <script src="./assets/js/components/invoice-list-panel.js?v=20261204a"></script>
-  <script src="./assets/js/components/store-detail-view.js?v=20261204c"></script>
+  <script src="./assets/js/components/handover-view.js?v=20261204b"></script>
+  <script src="./assets/js/components/invoice-list-panel.js?v=20261204b"></script>
+  <script src="./assets/js/components/store-detail-view.js?v=20261204d"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
   <script src="./assets/js/vendor/xlsx-reader.js?v=20261204a"></script>
   <script src="./assets/js/vendor/xlsx-writer.js?v=20261202a"></script>
@@ -2590,7 +2590,7 @@
             } else if (evalState.status === 'Terlambat Bayar') {
               statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-status-danger/15 text-status-danger">Terlambat' + (evalState.hariTerlambat ? ' (' + evalState.hariTerlambat + 'h)' : '') + '</span>';
             } else {
-              statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-2 text-text-secondary border border-border-default">Belum Jatuh Tempo</span>';
+              statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border" style="color:var(--status-warning);border-color:color-mix(in srgb,var(--status-warning) 35%,transparent);background:color-mix(in srgb,var(--status-warning) 12%,transparent)">Belum Jatuh Tempo</span>';
             }
 
             var actionsHtml = '';
@@ -4400,7 +4400,7 @@
                 '</div>' +
                 '<div class="flex items-center justify-between text-text-muted text-[11px]">' +
                   '<span>' + esc(invNum) + ' · ' + esc(invDate) + '</span>' +
-                  '<span>' + esc(st.isPartial ? ('Sebagian' + (st.hariTerlambat ? ' · terlambat ' + st.hariTerlambat + ' hari' : '')) : (st.status + (st.hariTerlambat ? ' · ' + st.hariTerlambat + ' hari' : ''))) + '</span>' +
+                  '<span style="color:' + (st.bisaDitagihkan ? 'var(--status-danger)' : 'var(--status-warning)') + '">' + esc(st.isPartial ? ('Sebagian' + (st.hariTerlambat ? ' · terlambat ' + st.hariTerlambat + ' hari' : '')) : (st.status + (st.hariTerlambat ? ' · ' + st.hariTerlambat + ' hari' : ''))) + '</span>' +
                 '</div>' + settlHtml + rincianHtml + '<span class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-accent">Detail invoice <span aria-hidden="true">→</span></span>';
               card.addEventListener('click', function () { openKpiInvoiceDetail(invNum, kpiType); });
               card.addEventListener('keydown', function (event) {

@@ -62,7 +62,7 @@
   function onKey(e) { if (e.key === 'Escape') close(); }
 
   function card(r, onInvoice) {
-    var tone = r.open ? 'var(--status-danger)' : 'var(--status-success)';
+    var tone = !r.open ? 'var(--status-success)' : (r.state.bisaDitagihkan ? 'var(--status-danger)' : 'var(--status-warning)');
     var chip = r.open
       ? (r.state.isPartial ? 'Bayar sebagian' : (r.state.status || 'Belum bayar'))
       : 'Lunas';

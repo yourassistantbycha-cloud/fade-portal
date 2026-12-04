@@ -1220,9 +1220,9 @@
   <script src="./assets/js/supabase-auth.js?v=20261204a"></script>
   <script src="./assets/js/components/store-drawer.js?v=20261204a"></script>
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
-  <script src="./assets/js/components/handover-view.js?v=20261204a"></script>
-  <script src="./assets/js/components/invoice-list-panel.js?v=20261204a"></script>
-  <script src="./assets/js/components/store-detail-view.js?v=20261204c"></script>
+  <script src="./assets/js/components/handover-view.js?v=20261204b"></script>
+  <script src="./assets/js/components/invoice-list-panel.js?v=20261204b"></script>
+  <script src="./assets/js/components/store-detail-view.js?v=20261204d"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
   <script>
     (async function () {
@@ -1360,7 +1360,7 @@
         } else if (evalState.status === 'Terlambat Bayar') {
           badge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-status-danger/15 text-status-danger">Terlambat' + (evalState.hariTerlambat ? ' (' + evalState.hariTerlambat + 'h)' : '') + '</span>';
         } else {
-          badge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-2 text-text-secondary border border-border-default">Belum Jatuh Tempo</span>';
+          badge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border" style="color:var(--status-warning);border-color:color-mix(in srgb,var(--status-warning) 35%,transparent);background:color-mix(in srgb,var(--status-warning) 12%,transparent)">Belum Jatuh Tempo</span>';
         }
         return badge;
       }
@@ -2096,7 +2096,8 @@
             meta.className = 'text-[11px] text-text-muted';
             meta.textContent = id + ' · Terbit ' + formatShortIdDate(invoice.invoice_date || invoice.date) + ' · Jatuh tempo ' + formatShortIdDate(invoice.due_date || invoice.dueDate);
             var status = document.createElement('p');
-            status.className = 'text-[11px] text-text-secondary';
+            status.className = 'text-[11px] font-semibold';
+            status.style.color = entry.state.bisaDitagihkan ? 'var(--status-danger)' : 'var(--status-warning)';
             status.textContent = entry.state.status + (entry.state.hariTerlambat ? ' · terlambat ' + entry.state.hariTerlambat + ' hari' : '');
             var detail = document.createElement('button');
             detail.type = 'button';
