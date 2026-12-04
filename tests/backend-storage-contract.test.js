@@ -41,7 +41,7 @@ const authContext = {
 };
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/js/fade-config.js'), 'utf8'), authContext);
 vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/js/supabase-auth.js'), 'utf8'), authContext);
-assert.equal(supabaseConfig.url, 'https://nduzczauaibgwjuwhuod.supabase.co', 'auth must use the extracted project URL');
+assert.equal(supabaseConfig.url, 'https://bclsuvwcpowlbydpgvzg.supabase.co', 'auth must use the extracted project URL');
 assert.ok(supabaseConfig.key.startsWith('sb_publishable_'), 'browser config must use a publishable key');
 for (const page of ['index.html', 'admin.html', 'sales.html']) {
   const html = fs.readFileSync(path.join(root, page), 'utf8');

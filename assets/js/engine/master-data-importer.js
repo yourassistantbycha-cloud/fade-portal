@@ -238,7 +238,7 @@
     function rowSample(rows) {
       return rows.slice(0, 10).join(', ') + (rows.length > 10 ? ', …' : '');
     }
-    if (blankTargetRows.length) {
+    if (false && blankTargetRows.length) {
       issues.push('Sales_Monthly: Target_PCS kosong pada ' + blankTargetRows.length + ' baris (contoh baris ' + rowSample(blankTargetRows) + '); target belum ditetapkan.');
     }
     var metricLabels = {
@@ -396,7 +396,8 @@
     var rewards = rows.map(function (item) {
       var headers = (item._sourceHeaders || []).map(normalizeHeader);
       var trackedFields = ['jumlah_invoice', 'nilai_invoice_sumber_idr', 'qty_device', 'qty_liquid', 'qty_cartridge', 'rebate_toko_idr', 'insentif_vaporista_idr', 'xtra_incentive_idr', 'total_reward_idr', 'outstanding_invoice_idr'];
-      var blankFields = trackedFields.filter(function (key) { return item[key] == null || String(item[key]).trim() === ''; });
+      var requiredRewardFields = ['jumlah_invoice', 'nilai_invoice_sumber_idr', 'total_reward_idr'];
+      var blankFields = requiredRewardFields.filter(function (key) { return item[key] == null || String(item[key]).trim() === ''; });
       var invalidFields = trackedFields.filter(function (key) { return item[key] != null && String(item[key]).trim() !== '' && root.FADE_VALIDATOR.parseNumber(item[key]) == null; });
       if (blankFields.length) warnings.push('Client_Reward_Tracking baris ' + item._sourceRow + ': ' + blankFields.join(', ') + ' kosong; nilai ID lama dipertahankan bila tersedia, periksa nilai untuk Reward_ID baru.');
       if (invalidFields.length) warnings.push('Client_Reward_Tracking baris ' + item._sourceRow + ': ' + invalidFields.join(', ') + ' bukan angka; nilai ID lama dipertahankan bila tersedia.');
@@ -692,7 +693,7 @@
         }),
         clientId: clientId,
         storeName: String(row.nama_toko || '').trim(),
-        salesName: unassignedTemporaryStore || unassignedNoSales || unmappedSales ? 'Belum ditentukan' : (salesName.toLocaleLowerCase('id-ID') === 'roland' ? 'Ronald' : salesName),
+        salesName: unassignedNoSales ? 'No Sales' : (unassignedTemporaryStore || unmappedSales) ? 'Belum ditentukan' : (salesName.toLocaleLowerCase('id-ID') === 'roland' ? 'Ronald' : salesName),
         salesId: unassignedTemporaryStore || unassignedNoSales || unmappedSales ? null : (salesId || null),
         salesMappingStatus: unmappedSales ? 'unmapped' : (unassignedTemporaryStore || unassignedNoSales ? 'unassigned' : 'assigned'),
         sourceSalesName: unmappedSales ? salesName : null,

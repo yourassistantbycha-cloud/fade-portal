@@ -1155,7 +1155,7 @@
   <!-- ==================================================================== -->
   <script src="./assets/js/engine/validator.js?v=20261202d"></script>
   <script src="./assets/js/engine/excel-importer.js?v=20261202e"></script>
-  <script src="./assets/js/engine/master-data-importer.js?v=20261203a"></script>
+  <script src="./assets/js/engine/master-data-importer.js?v=20261204a"></script>
   <script src="./assets/js/engine/business-engine.js?v=20261204b"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./assets/js/fade-config.js?v=20261204b"></script>
@@ -3171,6 +3171,7 @@
               (row._missingFields || []).forEach(function (field) {
                 var property = consignmentFields[field];
                 if (!property) return;
+                if (field === 'qty_hitung_fisik' || field === 'status_stok' || (field === 'sales_saat_ini' && row.salesName === 'No Sales')) return;
                 if (previous && previous[property] != null) {
                   row[property] = previous[property];
                   preservedConsignmentBlanks += 1;
@@ -3187,7 +3188,7 @@
               var consignmentBlanksWithoutPrior = incompleteConsignmentRows.length - preservedConsignmentBlanks;
               importWarnings.push({ row: incompleteConsignmentRows.slice(0, 10).map(function (entry) { return entry.row; }).join(', ') + (incompleteConsignmentRows.length > 10 ? ', …' : ''), kind: 'Consignment_Saldo', detail: incompleteConsignmentRows.length + ' nilai kosong (' + incompleteConsignmentFields.join(', ') + '); ' + preservedConsignmentBlanks + ' memakai nilai lama dan ' + consignmentBlanksWithoutPrior + ' belum memiliki nilai lama. Contoh: ' + incompleteConsignmentSample + '.' });
             }
-            unassignedConsignmentRows = newConsignment.filter(function (row) { return !row.salesId; });
+            unassignedConsignmentRows = newConsignment.filter(function (row) { return !row.salesId && row.salesName !== 'No Sales'; });
             if (unassignedConsignmentRows.length) {
               var unassignedSalesNames = Array.from(new Set(unassignedConsignmentRows.map(function (row) { return row.sourceSalesName || 'No Sales'; })));
               if (!window.confirm(unassignedConsignmentRows.length + ' baris Consignment tidak dapat dihubungkan ke akun Sales (' + unassignedSalesNames.join(', ') + '). Baris tersebut akan disimpan dengan PIC "Belum ditentukan", tidak dikaitkan ke akun mana pun, dan tetap dapat diperiksa Admin. Lanjutkan impor seluruh master?')) {
@@ -3217,6 +3218,20 @@
           });
           (result.records || []).filter(function (record) { return !record._isValid; }).forEach(function (record) {
             importWarnings.push({ row: record._excelRow, kind: 'Invoice_Collection · invoice dilewati', detail: (record._errors || []).map(function (issue) { return (issue.field ? issue.field + ': ' : '') + issue.message; }).join('; ') });
+          });
+          // Kosong yang memang wajar di master tidak dijadikan catatan:
+          // tanggal bayar kosong untuk invoice belum dibayar, PIC kosong untuk "No Sales",
+          // serta kolom yang bukan bagian template 5-sheet (unit_price_idr, defect_type).
+          (result.records || []).forEach(function (record) {
+            var noSales = /^no sales$/i.test(String(record.sales_saat_ini || record.sales_performance || '').trim());
+            var unpaid = !(Number(record.paid_total_idr) > 0);
+            record._missingFields = (record._missingFields || []).filter(function (field) {
+              if (field === 'unit_price_idr' || field === 'defect_type' || field === 'product_name') return false;
+              if (field === 'last_payment_date' && unpaid) return false;
+              if ((field === 'sales_name' || field === 'sales_id') && (noSales || record.sales_saat_ini)) return false;
+              if (field === 'due_date' && !(Number(record.outstanding_idr) > 0)) return false;
+              return true;
+            });
           });
           var incompleteInvoices = (result.records || []).filter(function (record) {
             return record._isValid && (record._missingFields || []).some(function (field) {

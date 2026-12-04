@@ -169,7 +169,6 @@ const targets = context.FADE_MASTER_IMPORTER.parseSalesTargets(targetRows, [{ id
 assert.equal(targets[0].targetSet, false, 'blank target remains unset, not zero');
 assert.deepEqual(Array.from(targets.warnings), [
   'Sales_Monthly header: kolom terbayar_idr, outstanding_idr, invoice_count, client_count tidak ditemukan; nilai lama dipertahankan bila tersedia.',
-  'Sales_Monthly: Target_PCS kosong pada 1 baris (contoh baris 2); target belum ditetapkan.',
   'Sales_Monthly: Qty_Terjual kosong pada 1 baris (contoh baris 2); nilai lama dipertahankan bila tersedia.'
 ]);
 const priorTargets = context.FADE_MASTER_IMPORTER.preserveSalesMonthlyValues(targets, [{ key: targets[0].key, target: 600, qty: 25, revenue: 1200, salesType: 'Staff' }]);
@@ -181,9 +180,8 @@ const manyBlankTargets = context.FADE_MASTER_IMPORTER.parseSalesTargets([
   ...Array.from({ length: 20 }, (_, index) => ['', '2026-11', 'Sales ' + (index + 1), 'Staff', '', 1, 0, 0, 1000, 500, 500, 1, 1])
 ]);
 assert.equal(manyBlankTargets.length, 20, 'a blank optional target does not discard its monthly metric row');
-assert.equal(manyBlankTargets.warnings.length, 1, 'same-field blank targets are summarized rather than warned one row at a time');
-assert.match(manyBlankTargets.warnings[0], /Target_PCS kosong pada 20 baris/);
-assert.match(manyBlankTargets.warnings[0], /contoh baris 2, 3, 4/);
+// Revisi 4 Des: target kosong (bulan tanpa target) bukan catatan impor.
+assert.equal(manyBlankTargets.warnings.some((w) => /Target_PCS kosong/.test(w)), false);
 
 const preservedRewards = context.FADE_MASTER_IMPORTER.preserveRewardValues(incompleteRewards, [{ rewardId: 'RWD-2', sourceInvoiceValue: 875, qtyDevice: 4 }]);
 assert.equal(preservedRewards[0].sourceInvoiceValue, 875, 'blank Reward_ID fields keep the existing numeric value');
