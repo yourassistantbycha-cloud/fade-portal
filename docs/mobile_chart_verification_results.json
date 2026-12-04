@@ -1,0 +1,317 @@
+{
+  "timestamp": "2026-11-24T14:20:07.182Z",
+  "totalAssertions": 575,
+  "passedAssertions": 575,
+  "failedAssertions": 0,
+  "consoleErrors": [],
+  "results": [
+    {
+      "cfgKey": "admin_390_dark",
+      "viewport": "390x844",
+      "role": "admin",
+      "theme": "dark",
+      "pointsCount": 22,
+      "isMobile": true,
+      "overlapsPlotPoint0": false,
+      "overlapsPlotMid": false,
+      "overlapsPlotLast": false,
+      "overlapsPlotBarMid": false
+    },
+    {
+      "cfgKey": "admin_390_light",
+      "viewport": "390x844",
+      "role": "admin",
+      "theme": "light",
+      "pointsCount": 22,
+      "isMobile": true,
+      "overlapsPlotPoint0": false,
+      "overlapsPlotMid": false,
+      "overlapsPlotLast": false,
+      "overlapsPlotBarMid": false
+    },
+    {
+      "cfgKey": "sales_390_dark",
+      "viewport": "390x844",
+      "role": "sales",
+      "theme": "dark",
+      "pointsCount": 22,
+      "isMobile": true,
+      "overlapsPlotPoint0": false,
+      "overlapsPlotMid": false,
+      "overlapsPlotLast": false,
+      "overlapsPlotBarMid": false
+    },
+    {
+      "cfgKey": "sales_390_light",
+      "viewport": "390x844",
+      "role": "sales",
+      "theme": "light",
+      "pointsCount": 22,
+      "isMobile": true,
+      "overlapsPlotPoint0": false,
+      "overlapsPlotMid": false,
+      "overlapsPlotLast": false,
+      "overlapsPlotBarMid": false
+    },
+    {
+      "cfgKey": "admin_375_dark",
+      "viewport": "375x812",
+      "role": "admin",
+      "theme": "dark",
+      "pointsCount": 22,
+      "isMobile": true,
+      "overlapsPlotPoint0": false,
+      "overlapsPlotMid": false,
+      "overlapsPlotLast": false,
+      "overlapsPlotBarMid": false
+    },
+    {
+      "cfgKey": "admin_375_light",
+      "viewport": "375x812",
+      "role": "admin",
+      "theme": "light",
+      "pointsCount": 22,
+      "isMobile": true,
+      "overlapsPlotPoint0": false,
+      "overlapsPlotMid": false,
+      "overlapsPlotLast": false,
+      "overlapsPlotBarMid": false
+    },
+    {
+      "cfgKey": "sales_375_dark",
+      "viewport": "375x812",
+      "role": "sales",
+      "theme": "dark",
+      "pointsCount": 22,
+      "isMobile": true,
+      "overlapsPlotPoint0": false,
+      "overlapsPlotMid": false,
+      "overlapsPlotLast": false,
+      "overlapsPlotBarMid": false
+    },
+    {
+      "cfgKey": "sales_375_light",
+      "viewport": "375x812",
+      "role": "sales",
+      "theme": "light",
+      "pointsCount": 22,
+      "isMobile": true,
+      "overlapsPlotPoint0": false,
+      "overlapsPlotMid": false,
+      "overlapsPlotLast": false,
+      "overlapsPlotBarMid": false
+    },
+    {
+      "cfgKey": "admin_430_dark",
+      "viewport": "430x932",
+      "role": "admin",
+      "theme": "dark",
+      "pointsCount": 22,
+      "isMobile": true,
+      "overlapsPlotPoint0": false,
+      "overlapsPlotMid": false,
+      "overlapsPlotLast": false,
+      "overlapsPlotBarMid": false
+    },
+    {
+      "cfgKey": "admin_430_light",
+      "viewport": "430x932",
+      "role": "admin",
+      "theme": "light",
+      "pointsCount": 22,
+      "isMobile": true,
+      "overlapsPlotPoint0": false,
+      "overlapsPlotMid": false,
+      "overlapsPlotLast": false,
+      "overlapsPlotBarMid": false
+    },
+    {
+      "cfgKey": "sales_430_dark",
+      "viewport": "430x932",
+      "role": "sales",
+      "theme": "dark",
+      "pointsCount": 22,
+      "isMobile": true,
+      "overlapsPlotPoint0": false,
+      "overlapsPlotMid": false,
+      "overlapsPlotLast": false,
+      "overlapsPlotBarMid": false
+    },
+    {
+      "cfgKey": "sales_430_light",
+      "viewport": "430x932",
+      "role": "sales",
+      "theme": "light",
+      "pointsCount": 22,
+      "isMobile": true,
+      "overlapsPlotPoint0": false,
+      "overlapsPlotMid": false,
+      "overlapsPlotLast": false,
+      "overlapsPlotBarMid": false
+    },
+    {
+      "cfgKey": "admin_834_dark",
+      "viewport": "834x1194",
+      "role": "admin",
+      "theme": "dark",
+      "pointsCount": 22,
+      "isMobile": false,
+      "overlapsPlotPoint0": true,
+      "overlapsPlotMid": true,
+      "overlapsPlotLast": true,
+      "overlapsPlotBarMid": true
+    },
+    {
+      "cfgKey": "admin_834_light",
+      "viewport": "834x1194",
+      "role": "admin",
+      "theme": "light",
+      "pointsCount": 22,
+      "isMobile": false,
+      "overlapsPlotPoint0": true,
+      "overlapsPlotMid": true,
+      "overlapsPlotLast": true,
+      "overlapsPlotBarMid": true
+    },
+    {
+      "cfgKey": "sales_834_dark",
+      "viewport": "834x1194",
+      "role": "sales",
+      "theme": "dark",
+      "pointsCount": 22,
+      "isMobile": false,
+      "overlapsPlotPoint0": true,
+      "overlapsPlotMid": true,
+      "overlapsPlotLast": true,
+      "overlapsPlotBarMid": true
+    },
+    {
+      "cfgKey": "sales_834_light",
+      "viewport": "834x1194",
+      "role": "sales",
+      "theme": "light",
+      "pointsCount": 22,
+      "isMobile": false,
+      "overlapsPlotPoint0": true,
+      "overlapsPlotMid": true,
+      "overlapsPlotLast": true,
+      "overlapsPlotBarMid": true
+    },
+    {
+      "cfgKey": "admin_1440_dark",
+      "viewport": "1440x900",
+      "role": "admin",
+      "theme": "dark",
+      "pointsCount": 22,
+      "isMobile": false,
+      "overlapsPlotPoint0": true,
+      "overlapsPlotMid": true,
+      "overlapsPlotLast": true,
+      "overlapsPlotBarMid": true
+    },
+    {
+      "cfgKey": "admin_1440_light",
+      "viewport": "1440x900",
+      "role": "admin",
+      "theme": "light",
+      "pointsCount": 22,
+      "isMobile": false,
+      "overlapsPlotPoint0": true,
+      "overlapsPlotMid": true,
+      "overlapsPlotLast": true,
+      "overlapsPlotBarMid": true
+    },
+    {
+      "cfgKey": "sales_1440_dark",
+      "viewport": "1440x900",
+      "role": "sales",
+      "theme": "dark",
+      "pointsCount": 22,
+      "isMobile": false,
+      "overlapsPlotPoint0": true,
+      "overlapsPlotMid": true,
+      "overlapsPlotLast": true,
+      "overlapsPlotBarMid": true
+    },
+    {
+      "cfgKey": "sales_1440_light",
+      "viewport": "1440x900",
+      "role": "sales",
+      "theme": "light",
+      "pointsCount": 22,
+      "isMobile": false,
+      "overlapsPlotPoint0": true,
+      "overlapsPlotMid": true,
+      "overlapsPlotLast": true,
+      "overlapsPlotBarMid": true
+    }
+  ],
+  "responsiveTransitions": [
+    {
+      "role": "admin",
+      "theme": "dark",
+      "from": "390x844",
+      "states": [
+        {
+          "viewport": "667x375",
+          "horizontalOverflow": false,
+          "xAxisCollisions": 0,
+          "isMobile": true,
+          "tooltipWithinChart": true,
+          "tooltipOverlapsPlot": false,
+          "tooltipOverlapsActivePoint": false
+        },
+        {
+          "viewport": "844x390",
+          "horizontalOverflow": false,
+          "xAxisCollisions": 0,
+          "isMobile": false,
+          "tooltipWithinChart": true,
+          "tooltipOverlapsActivePoint": false
+        },
+        {
+          "viewport": "390x844 restored",
+          "horizontalOverflow": false,
+          "xAxisCollisions": 0,
+          "isMobile": true,
+          "tooltipWithinChart": true,
+          "tooltipOverlapsPlot": false,
+          "tooltipOverlapsActivePoint": false
+        }
+      ]
+    },
+    {
+      "role": "sales",
+      "theme": "dark",
+      "from": "390x844",
+      "states": [
+        {
+          "viewport": "667x375",
+          "horizontalOverflow": false,
+          "xAxisCollisions": 0,
+          "isMobile": true,
+          "tooltipWithinChart": true,
+          "tooltipOverlapsPlot": false,
+          "tooltipOverlapsActivePoint": false
+        },
+        {
+          "viewport": "844x390",
+          "horizontalOverflow": false,
+          "xAxisCollisions": 0,
+          "isMobile": false,
+          "tooltipWithinChart": true,
+          "tooltipOverlapsActivePoint": false
+        },
+        {
+          "viewport": "390x844 restored",
+          "horizontalOverflow": false,
+          "xAxisCollisions": 0,
+          "isMobile": true,
+          "tooltipWithinChart": true,
+          "tooltipOverlapsPlot": false,
+          "tooltipOverlapsActivePoint": false
+        }
+      ]
+    }
+  ]
+}

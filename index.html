@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>FADE Pods · Selamat datang</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23F28C45%22/><text y=%22.9em%22 font-size=%2290%22 font-family=%22sans-serif%22 font-weight=%22bold%22 fill=%22white%22 text-anchor=%22middle%22 x=%2250%22>F</text></svg>">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0" rel="stylesheet">
+
+  <link rel="stylesheet" href="./assets/css/tokens.css?v=20261122d">
+  <style>
+    * { box-sizing: border-box; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+    input:focus { outline: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-spin-custom { animation: spin 0.8s linear infinite; }
+  </style>
+  <link rel="stylesheet" href="./assets/css/tw-index.css?v=20261204a">
+</head>
+<body class="bg-canvas text-text-primary min-h-screen max-w-[100vw] flex flex-col justify-between selection:bg-accent selection:text-white overflow-x-hidden transition-colors duration-200 relative">
+
+  <!-- Top Theme Switcher (Discrete, No Brand Header) -->
+  <div class="fixed top-4 right-4 z-30">
+    <button id="themeToggleBtn" type="button" class="w-9 h-9 rounded-lg border border-border-subtle bg-surface-2 flex items-center justify-center text-text-muted hover:text-text-primary hover:bg-surface-hover transition-colors shadow-sm" title="Ubah Tema Gelap / Terang" aria-label="Ubah Tema">
+      <span id="themeToggleIcon" class="material-symbols-outlined text-[18px]">dark_mode</span>
+    </button>
+  </div>
+
+  <!-- Main Centered Login Card (No top brand header, no center icon) -->
+  <main class="flex-1 flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 w-full max-w-full overflow-hidden relative z-10 my-auto">
+    <div class="hidden dark:sm:block absolute pointer-events-none w-[440px] h-[440px] -top-10 left-1/2 -translate-x-1/2 bg-radial from-[#25252b]/40 via-[#151518]/10 to-transparent blur-3xl -z-10 rounded-full opacity-70"></div>
+
+    <div class="w-full max-w-[390px] mx-auto flex flex-col items-center text-center">
+      <!-- Title & Subtitle only (Clean, anti-slop) -->
+      <h1 class="text-[26px] sm:text-[28px] font-semibold tracking-tight text-text-primary mb-1.5">
+        Selamat datang
+      </h1>
+      <p class="text-[13px] text-text-muted mb-6 leading-normal font-normal">
+        Sistem otomatis mengarahkan akun <strong class="text-text-secondary font-medium">Admin</strong>, <strong class="text-text-secondary font-medium">Sales Manager</strong>, atau <strong class="text-text-secondary font-medium">Sales</strong> ke panel sesuai role masing-masing.
+      </p>
+
+      <!-- Error Alert -->
+      <div id="alert-invalid" class="hidden w-full mb-4 p-3 rounded-xl bg-semantic-danger/10 border border-semantic-danger/40 text-semantic-danger flex items-start gap-2.5 text-xs text-left" role="alert">
+        <i class="ph ph-warning-circle text-base flex-shrink-0 mt-0.5"></i>
+        <div class="flex-1">
+          <span class="font-semibold block">Gagal masuk</span>
+          <span id="alert-invalid-msg" class="text-text-secondary text-[11px]">Username atau kata sandi tidak sesuai.</span>
+        </div>
+        <button type="button" onclick="dismissAlert()" class="text-text-muted hover:text-text-primary p-0.5" aria-label="Tutup">
+          <i class="ph ph-x text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Success Alert -->
+      <div id="alert-success" class="hidden w-full mb-4 p-3 rounded-xl bg-semantic-success/10 border border-semantic-success/40 text-semantic-success flex items-start gap-2.5 text-xs text-left" role="status">
+        <i class="ph ph-check-circle text-base flex-shrink-0 mt-0.5"></i>
+        <div class="flex-1">
+          <span class="font-semibold block" id="success-role-title">Berhasil masuk!</span>
+          <span id="success-role-desc" class="text-text-secondary text-[11px]">Mengarahkan ke workspace...</span>
+        </div>
+      </div>
+
+      <!-- Unified Login Form -->
+      <form id="login-form" class="w-full space-y-3.5" novalidate onsubmit="return false">
+        <div class="text-left space-y-1">
+          <label for="username" class="text-[11px] font-semibold text-text-secondary uppercase tracking-wider px-0.5">Username</label>
+          <div id="wrap-username" class="relative rounded-xl border border-border-subtle bg-surface-1 hover:border-border-default focus-within:border-accent focus-within:ring-1 focus-within:ring-accent transition-all duration-150">
+            <input id="username" name="username" type="text" placeholder="Masukkan username akun" autocomplete="username" spellcheck="false" class="w-full bg-transparent text-[13px] text-text-primary placeholder:text-text-muted px-3.5 py-3 rounded-xl border-none focus:outline-none focus:ring-0 leading-normal">
+          </div>
+          <p id="error-username" class="hidden text-[11px] text-semantic-danger flex items-center gap-1 mt-1 font-medium">
+            <i class="ph ph-warning-circle text-xs"></i>
+            <span>Username wajib diisi.</span>
+          </p>
+        </div>
+
+        <div class="text-left space-y-1">
+          <div class="flex items-center justify-between px-0.5">
+            <label for="password" class="text-[11px] font-semibold text-text-secondary uppercase tracking-wider">Kata Sandi</label>
+          </div>
+          <div id="wrap-password" class="relative rounded-xl border border-border-subtle bg-surface-1 hover:border-border-default focus-within:border-accent focus-within:ring-1 focus-within:ring-accent transition-all duration-150">
+            <input id="password" name="password" type="password" placeholder="Masukkan kata sandi" autocomplete="current-password" class="w-full bg-transparent text-[13px] text-text-primary placeholder:text-text-muted pl-3.5 pr-10 py-3 rounded-xl border-none focus:outline-none focus:ring-0 leading-normal">
+            <button id="btn-toggle-password" type="button" class="absolute inset-y-0 right-0 pr-3 flex items-center text-text-muted hover:text-text-primary transition-colors focus:outline-none" aria-label="Tampilkan sandi">
+              <i id="icon-toggle-password" class="ph ph-eye text-base"></i>
+            </button>
+          </div>
+          <p id="error-password" class="hidden text-[11px] text-semantic-danger flex items-center gap-1 mt-1 font-medium">
+            <i class="ph ph-warning-circle text-xs"></i>
+            <span>Password wajib diisi.</span>
+          </p>
+        </div>
+
+        <div class="pt-1">
+          <button id="btn-submit" type="submit" disabled class="w-full h-11 bg-[var(--action-bg)] hover:opacity-95 active:scale-[0.99] text-[var(--action-fg)] font-semibold text-[13px] rounded-xl flex items-center justify-center gap-2 transition-all duration-150 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">
+            <span id="btn-text" class="font-semibold inline-flex items-center gap-1.5">
+              Masuk ke Dashboard
+              <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </span>
+            <span id="btn-spinner" class="hidden flex items-center gap-2 text-[var(--action-fg)]">
+              <svg class="animate-spin-custom h-4 w-4" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span>Memverifikasi...</span>
+            </span>
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-6 text-center text-[10px] text-text-muted/70">
+        FADE Pods Sales Monitoring &amp; Invoice Tracking Portal · Showcase v0.2
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./assets/js/fade-config.js?v=20261204a"></script>
+  <script src="./assets/js/store.js?v=20261202d"></script>
+  <script src="./assets/js/supabase-auth.js?v=20261202d"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var form = document.getElementById('login-form');
+      var usernameInput = document.getElementById('username');
+      var passwordInput = document.getElementById('password');
+      var wrapUsername = document.getElementById('wrap-username');
+      var wrapPassword = document.getElementById('wrap-password');
+      var errorUsername = document.getElementById('error-username');
+      var errorPassword = document.getElementById('error-password');
+      var alertInvalid = document.getElementById('alert-invalid');
+      var alertInvalidMsg = document.getElementById('alert-invalid-msg');
+      var alertSuccess = document.getElementById('alert-success');
+      var btnSubmit = document.getElementById('btn-submit');
+      var btnText = document.getElementById('btn-text');
+      var btnSpinner = document.getElementById('btn-spinner');
+      var btnTogglePassword = document.getElementById('btn-toggle-password');
+      var iconTogglePassword = document.getElementById('icon-toggle-password');
+      var themeToggleBtn = document.getElementById('themeToggleBtn');
+      var themeToggleIcon = document.getElementById('themeToggleIcon');
+
+
+      function syncThemeUI(theme) {
+        if (theme === 'light') {
+          document.documentElement.classList.add('light');
+          document.documentElement.classList.remove('dark');
+          themeToggleIcon.textContent = 'light_mode';
+        } else {
+          document.documentElement.classList.add('dark');
+          document.documentElement.classList.remove('light');
+          themeToggleIcon.textContent = 'dark_mode';
+        }
+      }
+      syncThemeUI(FADE_STORE.getTheme());
+
+      themeToggleBtn.addEventListener('click', function () {
+        var next = FADE_STORE.getTheme() === 'dark' ? 'light' : 'dark';
+        FADE_STORE.setTheme(next);
+        syncThemeUI(next);
+      });
+
+      btnTogglePassword.addEventListener('click', function () {
+        if (passwordInput.type === 'password') {
+          passwordInput.type = 'text';
+          iconTogglePassword.classList.remove('ph-eye');
+          iconTogglePassword.classList.add('ph-eye-slash', 'text-accent');
+        } else {
+          passwordInput.type = 'password';
+          iconTogglePassword.classList.remove('ph-eye-slash', 'text-accent');
+          iconTogglePassword.classList.add('ph-eye');
+        }
+      });
+
+      function clearValidation() {
+        wrapUsername.classList.remove('border-semantic-danger');
+        wrapUsername.classList.add('border-border-subtle');
+        errorUsername.classList.add('hidden');
+        wrapPassword.classList.remove('border-semantic-danger');
+        wrapPassword.classList.add('border-border-subtle');
+        errorPassword.classList.add('hidden');
+        alertInvalid.classList.add('hidden');
+      }
+
+      usernameInput.addEventListener('input', clearValidation);
+      passwordInput.addEventListener('input', clearValidation);
+
+      if (new URLSearchParams(window.location.search).get('error') === 'backend') {
+        alertInvalidMsg.textContent = 'Data belum bisa dimuat. Coba lagi beberapa saat lagi.';
+        alertInvalid.classList.remove('hidden');
+      }
+
+      window.dismissAlert = function () {
+        alertInvalid.classList.add('hidden');
+      };
+
+      FADE_AUTH.restoreSession().then(function (session) {
+        var backendRetry = new URLSearchParams(window.location.search).get('error') === 'backend';
+        if (session && !backendRetry) window.location.replace(FADE_AUTH.routeForRole(session.role));
+      });
+
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        clearValidation();
+        alertSuccess.classList.add('hidden');
+
+        var userVal = (usernameInput.value || '').trim();
+        var passVal = passwordInput.value || '';
+        var hasError = false;
+
+        if (!userVal) {
+          wrapUsername.classList.add('border-semantic-danger');
+          errorUsername.classList.remove('hidden');
+          hasError = true;
+        }
+        if (!passVal) {
+          wrapPassword.classList.add('border-semantic-danger');
+          errorPassword.classList.remove('hidden');
+          hasError = true;
+        }
+        if (hasError) return;
+
+        btnSubmit.disabled = true;
+        btnText.classList.add('hidden');
+        btnSpinner.classList.remove('hidden');
+
+        try {
+          var session = await FADE_AUTH.signIn(userVal, passVal);
+          document.getElementById('success-role-title').textContent = 'Login berhasil';
+          document.getElementById('success-role-desc').textContent = 'Mengarahkan ke dashboard...';
+          alertSuccess.classList.remove('hidden');
+          window.location.replace(FADE_AUTH.routeForRole(session.role));
+        } catch (error) {
+          alertInvalidMsg.textContent = error.message || 'Login gagal. Coba lagi.';
+          alertInvalid.classList.remove('hidden');
+          wrapUsername.classList.add('border-semantic-danger');
+          wrapPassword.classList.add('border-semantic-danger');
+        } finally {
+          btnSubmit.disabled = false;
+          btnText.classList.remove('hidden');
+          btnSpinner.classList.add('hidden');
+        }
+      });
+      btnSubmit.disabled = false;
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Node / Dependencies
+node_modules/
+package-lock.json
+npm-debug.log*
+
+# Environment & Secrets
+.env
+.env*.local
+*.pem
+*.key
+credentials*.json
+
+# Logs & Temporary Data
+*.log
+tmp/
+temp/
+supabase/setup/02_akun_fade.sql
