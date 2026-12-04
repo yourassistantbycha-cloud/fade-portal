@@ -142,7 +142,30 @@
     });
   }
 
+  // Revisi 4 Des: "Roland" di master data adalah salah ketik untuk Ronald.
+  function fixSalesTypos(value) {
+    if (typeof value !== 'string' || !/roland/i.test(value)) return value;
+    return value.replace(/\b(r)(oland)\b/gi, function (m) {
+      return m === m.toUpperCase() ? 'RONALD' : (m[0] === 'r' ? 'ronald' : 'Ronald');
+    });
+  }
+  function normalizeWorkbook(book) {
+    Object.keys(book || {}).forEach(function (sheet) {
+      var rows = book[sheet];
+      if (!Array.isArray(rows)) return;
+      rows.forEach(function (row, r) {
+        if (Array.isArray(row)) row.forEach(function (cell, c) { row[c] = fixSalesTypos(cell); });
+        else if (row && typeof row === 'object') Object.keys(row).forEach(function (k) { row[k] = fixSalesTypos(row[k]); });
+      });
+    });
+    return book;
+  }
+
   async function parseXlsxWorkbook(file) {
+    return normalizeWorkbook(await parseXlsxWorkbookRaw(file));
+  }
+
+  async function parseXlsxWorkbookRaw(file) {
     if (!file) throw new Error('File tidak ditemukan.');
 
     var fileName = (file.name || '').toLowerCase();
