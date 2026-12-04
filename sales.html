@@ -1213,15 +1213,15 @@
   <!-- ==================================================================== -->
   <script src="./assets/js/engine/validator.js?v=20261204a"></script>
   <script src="./assets/js/engine/master-data-importer.js?v=20261204b"></script>
-  <script src="./assets/js/engine/business-engine.js?v=20261204i"></script>
+  <script src="./assets/js/engine/business-engine.js?v=20261204j"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./assets/js/fade-config.js?v=20261204b"></script>
   <script src="./assets/js/store.js?v=20261204b"></script>
   <script src="./assets/js/supabase-auth.js?v=20261204a"></script>
-  <script src="./assets/js/components/store-drawer.js?v=20261204a"></script>
+  <script src="./assets/js/components/store-drawer.js?v=20261204b"></script>
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
   <script src="./assets/js/components/handover-view.js?v=20261204e"></script>
-  <script src="./assets/js/components/invoice-list-panel.js?v=20261204e"></script>
+  <script src="./assets/js/components/invoice-list-panel.js?v=20261204f"></script>
   <script src="./assets/js/components/store-detail-view.js?v=20261204h"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
   <script>
@@ -1540,7 +1540,7 @@
           document.getElementById('kpiPembayaran' + suffix + 'Val').textContent = summary.paymentDataAvailable ? 'Rp ' + summary.paymentOriginTotals[group].toLocaleString('id-ID') : 'Belum tersedia';
         });
         if (window.FADE_HANDOVER) {
-          var handoverRows = FADE_HANDOVER.list(FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), 'sales', session.salesName, session.salesName), '2026-11-30', currentOutstandingRange());
+          var handoverRows = FADE_HANDOVER.list(FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), 'sales', session.salesName, session.salesName), FADE_TODAY, currentOutstandingRange());
           var handoverInfo = FADE_HANDOVER.summarize(handoverRows);
           document.getElementById('kpiHandoverCount').textContent = '· ' + handoverInfo.open + ' dari ' + handoverInfo.count + ' inv';
           // Revisi 4 Des: Hasil limpahan = pembayaran limpahan (Order sendiri + Hasil limpahan = total Collection).
@@ -1621,7 +1621,7 @@
           var dStr = inv.invoice_date || inv.date || '';
           if (dStr < pContext.dari || dStr > pContext.sampai) return;
 
-          var evalState = FADE_ENGINE.evaluateInvoiceState(inv, pContext.asOf);
+          var evalState = FADE_ENGINE.evaluateInvoiceState(inv, FADE_TODAY);
           if (evalState.sisa <= 0) return; // Fully paid, never actionable
 
           var id = inv.invoice_id || inv.invoiceNumber || inv.id || 'INV';
@@ -1715,7 +1715,7 @@
           var dStr = inv.invoice_date || inv.date || '';
           if (dStr < dateRange.start || dStr > dateRange.end) return false;
 
-          var evalState = FADE_ENGINE.evaluateInvoiceState(inv, pContext.asOf);
+          var evalState = FADE_ENGINE.evaluateInvoiceState(inv, FADE_TODAY);
           var out = evalState.sisa;
           var paid = Number(inv.paidTotal != null ? inv.paidTotal : (inv.paid_total_idr || 0));
 
@@ -1770,7 +1770,7 @@
         if (selectedName) selectedStoreSearchName = selectedName;
         else selectedName = selectedStoreSearchName;
         var invoices = getSalesAccessibleInvoices(FADE_STORE.getInvoices());
-        var asOf = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate).asOf;
+        var asOf = FADE_TODAY;
         function storeIdentity(invoice) {
           var name = String(invoice.store_name || invoice.storeName || '').trim();
           var id = String(invoice.store_id || invoice.storeId || '').trim();
@@ -1936,7 +1936,7 @@
         }
 
         rows.slice(0, 6).forEach(function (inv) {
-          var evalState = FADE_ENGINE.evaluateInvoiceState(inv, pContext.asOf);
+          var evalState = FADE_ENGINE.evaluateInvoiceState(inv, FADE_TODAY);
           var paid = Number(inv.paid_total_idr != null ? inv.paid_total_idr : (inv.paidTotal || 0));
           var invId = inv.invoice_id || inv.id || '-';
           var store = inv.store_name || inv.storeName || '-';
@@ -2019,7 +2019,7 @@
           return (item.invoice_id || item.id) === invoiceId;
         });
         if (!invoice) return;
-        var state = FADE_ENGINE.evaluateInvoiceState(invoice, '2026-11-30');
+        var state = FADE_ENGINE.evaluateInvoiceState(invoice, FADE_TODAY);
         document.getElementById('dashboardInvoicePreview').querySelector('h2').textContent = 'Ringkasan Invoice';
         document.getElementById('dashboardPreviewDate').previousElementSibling.textContent = 'Tanggal';
         document.getElementById('dashboardPreviewStatus').previousElementSibling.textContent = 'Status';
@@ -2049,7 +2049,7 @@
 
       function currentOutstandingRange() {
         var p = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
-        return { dari: p.dari, sampai: p.sampai < '2026-11-30' ? p.sampai : '2026-11-30' };
+        return { dari: p.dari, sampai: p.sampai < FADE_TODAY ? p.sampai : FADE_TODAY };
       }
 
       var outstandingDrawerFull = false;
@@ -2177,7 +2177,7 @@
           endDate: customEndDate
         });
         var pContext = summary.period;
-        var metricAsOf = kpiType === 'outstanding' ? summary.portfolioAsOf : pContext.asOf;
+        var metricAsOf = FADE_TODAY;
         var drillAttribution = kpiType === 'outstanding' || kpiType === 'invoices' ? 'current' : 'order';
         var scopedAll = FADE_ENGINE.filterByAttribution(invoices, drillAttribution, 'sales', session.salesName, session.salesName);
         var storeDirectoryBtn = document.getElementById('drillStoreDirectoryBtn');
@@ -2374,7 +2374,7 @@
 
         var sumTotal = 0, sumPaid = 0, sumOut = 0, sumQty = 0;
         filtered.forEach(function (inv) {
-          var st = FADE_ENGINE.evaluateInvoiceState(inv, pContext.asOf);
+          var st = FADE_ENGINE.evaluateInvoiceState(inv, FADE_TODAY);
           sumTotal += st.revenue; sumPaid += st.dibayar; sumOut += st.sisa; sumQty += Number(inv.qty || 0);
         });
         document.getElementById('invSumTotal').textContent = 'Rp ' + sumTotal.toLocaleString('id-ID');
@@ -2410,7 +2410,7 @@
           }
         } else {
           pageItems.forEach(function (inv) {
-            var evalState = FADE_ENGINE.evaluateInvoiceState(inv, pContext.asOf);
+            var evalState = FADE_ENGINE.evaluateInvoiceState(inv, FADE_TODAY);
             var paid = Number(inv.paid_total_idr != null ? inv.paid_total_idr : (inv.paidTotal || 0));
             var invId = inv.invoice_id || inv.id || '-';
             var store = inv.store_name || inv.storeName || '-';
@@ -2498,7 +2498,7 @@
           window.location.hash = '#invoices';
           return;
         }
-        var st = FADE_ENGINE.evaluateInvoiceState(inv, '2026-11-30');
+        var st = FADE_ENGINE.evaluateInvoiceState(inv, FADE_TODAY);
         var paid = Number(inv.paid_total_idr != null ? inv.paid_total_idr : (inv.paidTotal || 0));
         var store = inv.storeName || inv.store_name || '-';
         var qty = Number(inv.qty || 0);
@@ -2829,7 +2829,7 @@
           var headers = ['No. Invoice', 'Tanggal', 'Toko', 'Sales', 'Produk', 'QTY (pcs)', 'Total Invoice (IDR)', 'Terbayar (IDR)', 'Outstanding (IDR)', 'Jatuh Tempo', 'Status'];
           var csvLines = [headers.join(',')];
           rows.forEach(function (inv) {
-            var st = FADE_ENGINE.evaluateInvoiceState(inv, summary.period.asOf);
+            var st = FADE_ENGINE.evaluateInvoiceState(inv, FADE_TODAY);
             csvLines.push(['"' + (inv.id || inv.invoice_id || '') + '"', '"' + (inv.date || inv.invoice_date || '') + '"', '"' + String(inv.storeName || inv.store_name || '').replace(/"/g, '""') + '"', '"' + session.salesName + '"', '"' + String(inv.productName || '').replace(/"/g, '""') + '"', inv.qty || 0, st.revenue, st.dibayar, st.sisa, '"' + (inv.dueDate || inv.due_date || '') + '"', '"' + st.status + '"'].join(','));
           });
           triggerDownload('FADE_Sales_' + safeName + '_' + stamp + '.csv', csvLines.join('\r\n'), 'text/csv;charset=utf-8;');
@@ -2837,7 +2837,7 @@
         } else if (format === 'xls') {
           var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><h3>Rekap Sales: ' + session.salesName + '</h3><table border="1"><thead><tr><th>No. Invoice</th><th>Tanggal</th><th>Toko</th><th>QTY</th><th>Total</th><th>Terbayar</th><th>Sisa</th><th>Status</th></tr></thead><tbody>';
           rows.forEach(function (inv) {
-            var st = FADE_ENGINE.evaluateInvoiceState(inv, summary.period.asOf);
+            var st = FADE_ENGINE.evaluateInvoiceState(inv, FADE_TODAY);
             html += '<tr><td>' + (inv.id || inv.invoice_id) + '</td><td>' + (inv.date || inv.invoice_date) + '</td><td>' + (inv.storeName || inv.store_name) + '</td><td>' + (inv.qty || 0) + '</td><td>' + st.revenue + '</td><td>' + st.dibayar + '</td><td>' + st.sisa + '</td><td>' + st.status + '</td></tr>';
           });
           html += '</tbody></table></body></html>';
@@ -2846,7 +2846,7 @@
         } else {
           var docHtml = '<html><head><meta charset="UTF-8"><style>body{font-family:Arial,sans-serif;font-size:12px;}table{width:100%;border-collapse:collapse;margin-top:12px;}th,td{border:1px solid #ccc;padding:6px;text-align:left;}</style></head><body><h2>Laporan Penjualan · ' + session.salesName + '</h2><table><thead><tr><th>No. Invoice</th><th>Tanggal</th><th>Toko</th><th>QTY</th><th>Total</th><th>Sisa</th><th>Status</th></tr></thead><tbody>';
           rows.forEach(function (inv) {
-            var st = FADE_ENGINE.evaluateInvoiceState(inv, summary.period.asOf);
+            var st = FADE_ENGINE.evaluateInvoiceState(inv, FADE_TODAY);
             docHtml += '<tr><td>' + (inv.id || inv.invoice_id) + '</td><td>' + (inv.date || inv.invoice_date) + '</td><td>' + (inv.storeName || inv.store_name) + '</td><td>' + (inv.qty || 0) + '</td><td>Rp ' + st.revenue.toLocaleString('id-ID') + '</td><td>Rp ' + st.sisa.toLocaleString('id-ID') + '</td><td>' + st.status + '</td></tr>';
           });
           docHtml += '</tbody></table></body></html>';
@@ -3143,7 +3143,7 @@
           title: 'Rincian Nilai Invoice',
           subtitle: 'Berdasarkan sales yang order · ' + (p.label || (p.dari + ' s/d ' + p.sampai)),
           invoices: list,
-          asOf: '2026-11-30',
+          asOf: FADE_TODAY,
           onInvoice: function (id) { detailReturnHash = '#dashboard'; openInvoiceDetailPage(id); }
         });
       });
@@ -3152,7 +3152,7 @@
         event.stopPropagation();
         FADE_HANDOVER.open({
           invoices: FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), 'sales', session.salesName, session.salesName),
-          asOf: '2026-11-30',
+          asOf: FADE_TODAY,
           range: currentOutstandingRange(),
           scopeLabel: session.salesName,
           onInvoice: function (id) { openInvoiceDetailPage(id); }

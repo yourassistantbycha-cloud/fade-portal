@@ -8,6 +8,17 @@
 
   var MS_PER_DAY = 86400000;
 
+  // Revisi 4 Des: status & umur piutang dihitung real time per tanggal hari ini (WIB).
+  var DATA_DATE = '2026-11-30';
+  function todayJakarta() {
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+    catch (e) { var t = new Date(Date.now() + 7 * 3600000); return t.toISOString().slice(0, 10); }
+  }
+  var TODAY = todayJakarta();
+  if (TODAY < DATA_DATE) TODAY = DATA_DATE;
+  root.FADE_TODAY = TODAY;
+  root.FADE_DATA_DATE = DATA_DATE;
+
   function d(isoStr) {
     if (!isoStr) return null;
     return new Date(isoStr + 'T00:00:00');
@@ -402,7 +413,7 @@
     });
 
     // Outstanding and status describe the latest loaded portfolio snapshot, not the selected KPI period.
-    var portfolioAsOf = snapshot;
+    var portfolioAsOf = options.statusAsOf || root.FADE_TODAY || snapshot;
     var bisaDitagihkan = 0;
     var belumJatuhTempo = 0;
     var invoiceOutstandingCount = 0;

@@ -27,7 +27,7 @@
   function open(opts) {
     close();
     var eng = root.FADE_ENGINE;
-    var asOf = opts.asOf || '2026-11-30';
+    var asOf = opts.asOf || root.FADE_TODAY || '2026-11-30';
     var rows = (opts.invoices || []).slice().sort(function (a, b) {
       return String(b.invoice_date || b.date || '').localeCompare(String(a.invoice_date || a.date || ''));
     });
