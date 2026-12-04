@@ -220,7 +220,16 @@
     var outstanding = Math.max(0, invoiceTotal - otherSettlement - paidTotal);
     var status = outstanding <= 0 ? 'PAID' : (paidTotal > 0 ? 'PARTIAL' : 'UNPAID');
 
-    function canonicalSalesName(value) {
+    // Invoice belum lunas: penagihnya PIC sekarang (PIC_Performance), bukan sales lama.
+  function unpaidPic(data) {
+    var total = Number(data.invoiceTotal != null ? data.invoiceTotal : (data.invoice_total_idr != null ? data.invoice_total_idr : (data.revenue || 0)));
+    var paid = Number(data.paidTotal != null ? data.paidTotal : (data.paid_total_idr || 0));
+    var settl = Number(data.otherSettlement != null ? data.otherSettlement : (data.other_settlement_idr || 0));
+    if (!(total - settl - paid > 0)) return '';
+    return String(data.picPerformance || data.pic_performance || data.sales_performance || data.salesSaatIni || data.sales_saat_ini || '').trim();
+  }
+
+  function canonicalSalesName(value) {
       var name = String(value == null ? '' : value).trim().replace(/\s+/g, ' ');
       return name.toLocaleLowerCase('id-ID') === 'roland' ? 'Ronald' : name;
     }
@@ -241,7 +250,7 @@
       salesSaatIni: canonicalSalesName(data.salesSaatIni || data.sales_saat_ini || sName),
       salesKpi: canonicalSalesName(data.salesKpi || data.sales_kpi || sName),
       salesKpiOrder: canonicalSalesName(data.salesKpiOrder || data.sales_kpi_order || data.salesKpi || data.sales_kpi || sName),
-      salesKpiPembayaran: canonicalSalesName(data.salesKpiPembayaran || data.sales_kpi_pembayaran || ''),
+      salesKpiPembayaran: canonicalSalesName(unpaidPic(data) || data.salesKpiPembayaran || data.sales_kpi_pembayaran || ''),
       picPerformance: canonicalSalesName(data.picPerformance || data.pic_performance || data.sales_performance || data.salesKpi || data.sales_kpi || sName),
       productItems: Array.isArray(data.productItems) ? data.productItems : (Array.isArray(data.product_items) ? data.product_items : []),
       productName: (data.productName || data.product_name || 'FADE Products').trim(),

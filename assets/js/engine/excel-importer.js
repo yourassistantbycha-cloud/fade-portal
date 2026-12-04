@@ -330,7 +330,10 @@
         sales_historis: raw.sales_historis ? String(raw.sales_historis).trim() : null,
         sales_saat_ini: String(raw.sales_saat_ini || '').trim(),
         sales_kpi_order: String(raw.sales_kpi_order || '').trim(),
-        sales_kpi_pembayaran: raw.sales_kpi_pembayaran ? String(raw.sales_kpi_pembayaran).trim() : null,
+        // Invoice yang belum lunas menjadi tanggung jawab penagihan PIC sekarang (PIC_Performance).
+        sales_kpi_pembayaran: (total - settl - paid > 0 && String(raw.sales_performance || raw.sales_saat_ini || '').trim())
+          ? String(raw.sales_performance || raw.sales_saat_ini).trim()
+          : (raw.sales_kpi_pembayaran ? String(raw.sales_kpi_pembayaran).trim() : null),
         account_status: raw.account_status ? String(raw.account_status).trim() : null,
         partner_type: raw.partner_type ? String(raw.partner_type).trim() : null,
         qty_free: Validator.parseNumber(raw.qty_free) || 0,

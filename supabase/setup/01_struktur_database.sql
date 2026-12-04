@@ -2036,3 +2036,12 @@ update public.fade_rewards set data = regexp_replace(data::text, '\mRoland\M', '
 update public.fade_targets set data = regexp_replace(data::text, '\mRoland\M', 'Ronald', 'g')::jsonb where data::text ~ '\mRoland\M';
 update public.fade_stores set data = regexp_replace(data::text, '\mRoland\M', 'Ronald', 'g')::jsonb where data::text ~ '\mRoland\M';
 update public.fade_sales set data = regexp_replace(data::text, '\mRoland\M', 'Ronald', 'g')::jsonb, name = regexp_replace(name, '\mRoland\M', 'Ronald', 'g') where data::text ~ '\mRoland\M' or name ~ '\mRoland\M';
+
+-- 202612040014_unpaid_collector_is_pic.sql
+-- Revisi 4 Des 2026: invoice yang belum lunas menjadi tanggung jawab penagihan PIC sekarang (PIC_Performance).
+update public.fade_invoices
+set data = jsonb_set(data, '{salesKpiPembayaran}', to_jsonb(coalesce(nullif(btrim(data->>'picPerformance'), ''), data->>'salesSaatIni')))
+where coalesce(nullif(btrim(data->>'picPerformance'), ''), nullif(btrim(data->>'salesSaatIni'), '')) is not null
+  and coalesce((data->>'outstanding')::numeric,
+        coalesce((data->>'invoiceTotal')::numeric, 0) - coalesce((data->>'otherSettlement')::numeric, 0) - coalesce((data->>'paidTotal')::numeric, 0)) > 0
+  and coalesce(data->>'salesKpiPembayaran', '') is distinct from coalesce(nullif(btrim(data->>'picPerformance'), ''), data->>'salesSaatIni');
