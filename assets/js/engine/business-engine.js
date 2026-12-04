@@ -517,6 +517,10 @@
     else if (hasSetTarget) targetStatus = 'set';
     else if (hasUnsetTarget) targetStatus = 'not_set';
 
+    // Revisi 4 Des: target periode = akumulasi target bulanan yang tersedia
+    // (bulan tanpa target dilewati), sehingga YTD tetap punya achievement.
+    var targetPartial = targetStatus === 'incomplete';
+    if (targetPartial) targetStatus = 'set';
     var achievementPct = targetStatus === 'set' && targetValue > 0 ? +((totalQty / targetValue) * 100).toFixed(2) : null;
 
     return {
@@ -554,6 +558,7 @@
       invoiceTerlambatCount: invoiceTerlambatCount,
       tokoUnikCount: uniqueStores.size,
       target: targetStatus === 'set' ? targetValue : null,
+      targetPartial: targetPartial,
       targetStatus: targetStatus,
       achievement: achievementPct,
       // Revisi 02 Des #6: Collection = uang masuk pada periode dibanding total tagihan
