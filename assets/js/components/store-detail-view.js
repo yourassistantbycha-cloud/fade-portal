@@ -35,6 +35,7 @@
     else if (state.isPartial) { label = 'Bayar sebagian'; style = tint('--status-warning', 12); }
     else if (state.status === 'Terlambat Bayar') { label = 'Terlambat ' + (state.hariTerlambat || 0) + ' hari'; style = tint('--status-danger', 12); }
     else if (state.bisaDitagihkan) { label = 'Jatuh tempo hari ini'; style = tint('--status-danger', 12); }
+    else if (!state.dueDate) { label = 'Jatuh tempo belum ditentukan'; style = ''; }
     else { label = 'Belum jatuh tempo'; style = ''; }
     return '<span class="shrink-0 inline-flex items-center rounded-full border border-border-subtle bg-surface-2 text-text-secondary px-2 py-0.5 text-[10px] font-semibold"' + (style ? ' style="' + style + '"' : '') + '>' + esc(label) + '</span>';
   }

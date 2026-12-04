@@ -20,7 +20,7 @@
     #storeSearchDetail section:last-child th,
     #storeSearchDetail section:last-child td { white-space: nowrap; }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204j">
+  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204k">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -1157,7 +1157,7 @@
   <script src="./assets/js/engine/validator.js?v=20261204a"></script>
   <script src="./assets/js/engine/excel-importer.js?v=20261204a"></script>
   <script src="./assets/js/engine/master-data-importer.js?v=20261204b"></script>
-  <script src="./assets/js/engine/business-engine.js?v=20261204g"></script>
+  <script src="./assets/js/engine/business-engine.js?v=20261204h"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./assets/js/fade-config.js?v=20261204b"></script>
   <script src="./assets/js/store.js?v=20261204b"></script>
@@ -1166,7 +1166,7 @@
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
   <script src="./assets/js/components/handover-view.js?v=20261204e"></script>
   <script src="./assets/js/components/invoice-list-panel.js?v=20261204e"></script>
-  <script src="./assets/js/components/store-detail-view.js?v=20261204f"></script>
+  <script src="./assets/js/components/store-detail-view.js?v=20261204g"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
   <script src="./assets/js/vendor/xlsx-reader.js?v=20261204a"></script>
   <script src="./assets/js/vendor/xlsx-writer.js?v=20261202a"></script>
@@ -2590,7 +2590,7 @@
             } else if (evalState.status === 'Terlambat Bayar') {
               statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-status-danger/15 text-status-danger">Terlambat' + (evalState.hariTerlambat ? ' (' + evalState.hariTerlambat + 'h)' : '') + '</span>';
             } else {
-              statusBadge = evalState.bisaDitagihkan ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border" style="color:var(--status-danger);border-color:color-mix(in srgb,var(--status-danger) 35%,transparent);background:color-mix(in srgb,var(--status-danger) 12%,transparent)">Jatuh Tempo Hari Ini</span>' : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-2 text-text-secondary border border-border-default">Belum Jatuh Tempo</span>';
+              statusBadge = evalState.bisaDitagihkan ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border" style="color:var(--status-danger);border-color:color-mix(in srgb,var(--status-danger) 35%,transparent);background:color-mix(in srgb,var(--status-danger) 12%,transparent)">Jatuh Tempo Hari Ini</span>' : (!evalState.dueDate ? '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-2 text-text-secondary border border-border-default">Jatuh Tempo Belum Ditentukan</span>' : '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-2 text-text-secondary border border-border-default">Belum Jatuh Tempo</span>');
             }
 
             var actionsHtml = '';
@@ -4389,8 +4389,20 @@
             if (activeOutstandingFilter === 'upcoming') return !state.bisaDitagihkan;
             return true;
           });
+          var outstandingSum = outstandingList.reduce(function (sum, inv) { return sum + FADE_ENGINE.evaluateInvoiceState(inv, portfolioAsOf).sisa; }, 0);
+          var outstandingHead = document.createElement('div');
+          outstandingHead.className = 'flex flex-col gap-3 pb-3 mb-1 border-b border-border-subtle';
+          outstandingHead.innerHTML =
+            '<div class="flex items-baseline justify-between gap-3"><span class="text-xs text-text-muted">Total pada daftar ini · ' + outstandingList.length.toLocaleString('id-ID') + ' invoice</span><strong class="text-lg font-bold tabular-nums text-text-primary">Rp ' + outstandingSum.toLocaleString('id-ID') + '</strong></div>' +
+            '<label class="flex items-center gap-3 text-xs text-text-secondary"><span class="shrink-0">Tampilkan</span>' +
+            '<select id="adminOutstandingFilter" class="min-h-10 flex-1 rounded-md border border-border-default bg-surface-2 px-3 text-sm text-text-primary">' +
+            '<option value="all">Semua Outstanding</option><option value="overdue">Jatuh tempo · siap ditagih</option><option value="upcoming">Tempo berjalan</option></select></label>';
+          drawerContent.appendChild(outstandingHead);
+          var outstandingSelect = outstandingHead.querySelector('select');
+          outstandingSelect.value = activeOutstandingFilter;
+          outstandingSelect.addEventListener('change', function () { openDrawer('outstanding', true, undefined, this.value, fullPortfolio); });
           if (outstandingList.length === 0) {
-            drawerContent.innerHTML = '<p class="text-text-muted">Tidak ada invoice outstanding dalam cakupan ini.</p>';
+            drawerContent.insertAdjacentHTML('beforeend', '<p class="text-text-muted">Tidak ada invoice outstanding dalam cakupan ini.</p>');
           } else {
             outstandingList.forEach(function (inv) {
               var st = FADE_ENGINE.evaluateInvoiceState(inv, portfolioAsOf);
