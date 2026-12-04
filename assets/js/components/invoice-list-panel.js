@@ -44,8 +44,8 @@
       var pic = eng.getCurrentSalesName(inv), order = eng.getOrderSalesName(inv);
       return '<button type="button" data-invoice-id="' + esc(id) + '" class="w-full text-left p-3 rounded-lg bg-surface-2 border border-border-subtle hover:border-accent transition-colors flex flex-col gap-1">' +
         '<span class="flex items-center justify-between gap-3 font-semibold text-text-primary text-[13px]"><span class="min-w-0 truncate">' + esc(inv.store_name || inv.storeName || '-') + '</span>' +
-        '<span class="shrink-0 tabular-nums">' + rp(total(inv)) + '</span></span>' +
-        '<span class="flex items-center justify-between gap-3 text-[11px] text-text-muted"><span>' + esc(id) + ' · ' + esc(fmtDate(inv.invoice_date || inv.date)) + ' · ' + Number(inv.qty || 0).toLocaleString('id-ID') + ' pcs</span>' +
+        '<span class="shrink-0 tabular-nums">' + (opts.metric === 'qty' ? Number(inv.qty || 0).toLocaleString('id-ID') + ' pcs' : rp(total(inv))) + '</span></span>' +
+        '<span class="flex items-center justify-between gap-3 text-[11px] text-text-muted"><span>' + esc(id) + ' · ' + esc(fmtDate(inv.invoice_date || inv.date)) + ' · ' + (opts.metric === 'qty' ? rp(total(inv)) : Number(inv.qty || 0).toLocaleString('id-ID') + ' pcs') + '</span>' +
         '<span class="shrink-0 font-semibold" style="color:' + tone + '">' + esc(statusText) + '</span></span>' +
         (order && pic && order.toLowerCase() !== pic.toLowerCase() ? '<span class="text-[10px] text-text-muted">Order: ' + esc(order) + ' · PIC sekarang: ' + esc(pic) + '</span>' : '') +
         (rincian ? '<span class="text-[10px] text-text-muted truncate" title="' + esc(rincian) + '">' + esc(rincian) + '</span>' : '') +
@@ -66,7 +66,7 @@
         '</div>' +
         '<div class="grid grid-cols-3 gap-2 p-4 border-b border-border-subtle text-[11px]">' +
           '<div class="rounded-lg bg-surface-2 border border-border-subtle p-2.5"><p class="text-text-muted">Invoice</p><p class="mt-1 text-sm font-bold tabular-nums">' + rows.length.toLocaleString('id-ID') + '</p></div>' +
-          '<div class="rounded-lg bg-surface-2 border border-border-subtle p-2.5"><p class="text-text-muted">Total QTY</p><p class="mt-1 text-sm font-bold tabular-nums">' + qty.toLocaleString('id-ID') + ' pcs</p></div>' +
+          '<div class="rounded-lg bg-surface-2 border border-border-subtle p-2.5"><p class="text-text-muted">Total QTY</p><p class="mt-1 text-sm font-bold tabular-nums">' + qty.toLocaleString('id-ID') + ' pcs</p>' + (opts.qtyTarget ? '<p class="text-text-muted tabular-nums">target ' + Number(opts.qtyTarget).toLocaleString('id-ID') + ' pcs</p>' : '') + '</div>' +
           '<div class="rounded-lg bg-surface-2 border border-border-subtle p-2.5"><p class="text-text-muted">Nilai invoice</p><p class="mt-1 text-sm font-bold tabular-nums">' + rp(sum) + '</p></div>' +
         '</div>' +
         '<div class="flex-1 overflow-y-auto p-4 flex flex-col gap-2.5">' +

@@ -24,7 +24,7 @@
       body { background: #fff !important; color: #000 !important; }
     }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-sales.css?v=20261204o">
+  <link rel="stylesheet" href="./assets/css/tw-sales.css?v=20261204p">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -1229,7 +1229,7 @@
   <script src="./assets/js/components/store-drawer.js?v=20261204b"></script>
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
   <script src="./assets/js/components/handover-view.js?v=20261204e"></script>
-  <script src="./assets/js/components/invoice-list-panel.js?v=20261204f"></script>
+  <script src="./assets/js/components/invoice-list-panel.js?v=20261204g"></script>
   <script src="./assets/js/components/collection-panel.js?v=20261204a"></script>
   <script src="./assets/js/components/welcome-greeting.js?v=20261204a"></script>
   <script src="./assets/js/components/store-detail-view.js?v=20261204h"></script>
@@ -2079,6 +2079,36 @@
         return { dari: p.dari, sampai: p.sampai < FADE_TODAY ? p.sampai : FADE_TODAY };
       }
 
+      // Revisi 4 Des: rincian KPI di akun sales dibuka sebagai panel samping seperti admin.
+      function openKpiPanel(kpi) {
+        if (kpi === 'pembayaran') { openCollectionPanel('all'); return; }
+        if (kpi === 'outstanding') { openOutstandingDrawer('all', false); return; }
+        if (kpi === 'achievement' && window.FADE_INVOICE_PANEL) {
+          var p = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+          var list = FADE_ENGINE.filterByAttribution(FADE_STORE.getInvoices(), 'order', 'sales', session.salesName, session.salesName).filter(function (inv) {
+            var d = inv.invoice_date || inv.date || '';
+            return d >= p.dari && d <= p.sampai;
+          });
+          var summary = FADE_ENGINE.calculateSummary(FADE_STORE.getInvoices(), FADE_STORE.getTargets(), {
+            role: 'sales', userSales: session.salesName, selectedSales: session.salesName,
+            salesMonthlyMetrics: FADE_STORE.getSalesMonthlyMetrics(), paymentLedger: FADE_STORE.getPaymentLedger(),
+            scopedCollectionPayments: FADE_STORE.getScopedCollectionPayments(), scopedCollectionPaymentBasis: FADE_STORE.getScopedCollectionPaymentBasis(),
+            mode: currentMode, periode: currentPeriod, snapshot: '2026-11-30', startDate: customStartDate, endDate: customEndDate
+          });
+          FADE_INVOICE_PANEL.open({
+            title: 'Rincian Achievement & Target',
+            subtitle: 'Invoice pembentuk metrik · ' + formatOutstandingRange({ dari: p.dari, sampai: p.sampai }) + ' ' + String(p.sampai).slice(0, 4),
+            invoices: list,
+            metric: 'qty',
+            qtyTarget: summary.targetQty || summary.target || 0,
+            asOf: FADE_TODAY,
+            onInvoice: function (id) { detailReturnHash = '#dashboard'; openInvoiceDetailPage(id); }
+          });
+          return;
+        }
+        openKpiDrilldownPage(kpi);
+      }
+
       // Revisi 4 Des: Rincian Collection (Order sendiri / Hasil limpahan) dibuka sebagai panel samping seperti admin.
       function openCollectionPanel(group) {
         if (!window.FADE_COLLECTION_PANEL) { openKpiDrilldownPage('pembayaran', group); return; }
@@ -2153,33 +2183,43 @@
             var invoice = entry.invoice;
             var id = invoice.invoice_id || invoice.id || '-';
             var card = document.createElement('article');
-            card.className = 'rounded-lg border border-border-subtle bg-surface-2 p-3 flex flex-col gap-2';
+            card.className = 'rounded-lg border border-border-subtle bg-surface-2 p-3 flex flex-col gap-1 cursor-pointer hover:border-accent transition-colors';
             var header = document.createElement('div');
             header.className = 'flex items-start justify-between gap-3';
             var store = document.createElement('strong');
-            store.className = 'min-w-0 truncate text-sm text-text-primary';
+            store.className = 'min-w-0 truncate text-[13px] font-semibold text-text-primary';
             store.textContent = invoice.store_name || invoice.storeName || 'Toko tidak diketahui';
             var amount = document.createElement('strong');
-            amount.className = 'shrink-0 text-sm tabular-nums text-status-danger';
+            amount.className = 'shrink-0 text-[13px] font-semibold tabular-nums text-status-danger';
             amount.textContent = 'Rp ' + entry.state.sisa.toLocaleString('id-ID');
             header.append(store, amount);
             var meta = document.createElement('p');
-            meta.className = 'text-[11px] text-text-muted';
-            meta.textContent = id + ' · Terbit ' + formatShortIdDate(invoice.invoice_date || invoice.date) + ' · Jatuh tempo ' + formatShortIdDate(invoice.due_date || invoice.dueDate);
+            meta.className = 'min-w-0 truncate text-[11px] text-text-muted';
+            meta.textContent = id + ' · ' + formatShortIdDate(invoice.invoice_date || invoice.date) + (invoice.due_date || invoice.dueDate ? ' · jatuh tempo ' + formatShortIdDate(invoice.due_date || invoice.dueDate) : '');
             var status = document.createElement('p');
-            status.className = 'text-[11px] font-semibold';
+            status.className = 'shrink-0 text-[11px] font-semibold text-right';
             status.style.color = (false ? 'var(--status-success)' : (entry.state.isPartial ? 'var(--status-warning)' : (FADE_ENGINE.isDueOrLate(entry.state) ? 'var(--status-danger)' : 'var(--text-secondary)')));
-            status.textContent = FADE_ENGINE.statusLabel(entry.state) + (entry.state.hariTerlambat ? ' · terlambat ' + entry.state.hariTerlambat + ' hari' : '');
+            status.textContent = (entry.state.isPartial ? 'Bayar sebagian' : FADE_ENGINE.statusLabel(entry.state)) + (entry.state.hariTerlambat ? ' · ' + entry.state.hariTerlambat + ' hari' : '');
             var detail = document.createElement('button');
             detail.type = 'button';
-            detail.className = 'min-h-10 self-start rounded-md text-xs font-semibold text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
+            detail.className = 'mt-1 self-start rounded-md text-[11px] font-semibold text-accent hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent';
             detail.textContent = 'Detail invoice →';
-            detail.addEventListener('click', function () {
+            var openDetail = function () {
               closeOutstandingDrawer();
               detailReturnHash = '#dashboard';
               openInvoiceDetailPage(id);
-            });
-            card.append(header, meta, status, detail);
+            };
+            detail.addEventListener('click', function (e) { e.stopPropagation(); openDetail(); });
+            card.addEventListener('click', openDetail);
+            var row2 = document.createElement('div');
+            row2.className = 'flex items-start justify-between gap-3';
+            row2.append(meta, status);
+            var products = document.createElement('p');
+            products.className = 'truncate text-[11px] text-text-secondary';
+            products.textContent = invoice.rincianProduk || invoice.productName || invoice.product_name || '';
+            card.append(header, row2);
+            if (products.textContent) card.append(products);
+            card.append(detail);
             list.appendChild(card);
           });
         }
@@ -3187,11 +3227,11 @@
         card.classList.add('focus-visible:outline', 'focus-visible:outline-2', 'focus-visible:outline-accent', 'active:scale-[.99]', 'active:border-accent/50', 'focus-within:border-accent/50');
         card.setAttribute('role', card.getAttribute('data-kpi') === 'pembayaran' ? 'group' : 'button');
         card.setAttribute('aria-label', card.getAttribute('data-kpi') === 'pembayaran' ? 'Collection' : 'Buka rincian ' + (card.querySelector('span') ? card.querySelector('span').textContent.trim() : 'metrik dashboard'));
-        card.addEventListener('click', function () { openKpiDrilldownPage(card.getAttribute('data-kpi')); });
+        card.addEventListener('click', function () { openKpiPanel(card.getAttribute('data-kpi')); });
         card.addEventListener('keydown', function (event) {
           if (event.target === card && (event.key === 'Enter' || event.key === ' ')) {
             event.preventDefault();
-            openKpiDrilldownPage(card.getAttribute('data-kpi'));
+            openKpiPanel(card.getAttribute('data-kpi'));
           }
         });
       });

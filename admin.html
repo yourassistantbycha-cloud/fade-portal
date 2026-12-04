@@ -20,7 +20,7 @@
     #storeSearchDetail section:last-child th,
     #storeSearchDetail section:last-child td { white-space: nowrap; }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204q">
+  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204r">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -1173,7 +1173,7 @@
   <script src="./assets/js/components/store-drawer.js?v=20261204b"></script>
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
   <script src="./assets/js/components/handover-view.js?v=20261204e"></script>
-  <script src="./assets/js/components/invoice-list-panel.js?v=20261204f"></script>
+  <script src="./assets/js/components/invoice-list-panel.js?v=20261204g"></script>
   <script src="./assets/js/components/welcome-greeting.js?v=20261204a"></script>
   <script src="./assets/js/components/upload-change-preview.js?v=20261204b"></script>
   <script src="./assets/js/components/store-detail-view.js?v=20261204h"></script>
@@ -4553,16 +4553,16 @@
                 : (kpiType === 'pembayaran' ? ((drawerSummary.paymentBasis === 'invoice_snapshot' ? 'Total terbayar Rp ' : 'Transaksi Rp ') + paidValue.toLocaleString('id-ID')) : 'Rp ' + st.revenue.toLocaleString('id-ID'));
               var invoiceDateDetails = kpiType === 'pembayaran'
                 ? '<div class="grid grid-cols-2 gap-2 text-[10px] text-text-muted"><div><span class="block">Tanggal terbit</span><strong class="text-text-secondary">' + esc(invDate2) + '</strong></div><div><span class="block">' + (drawerSummary.paymentBasis === 'invoice_snapshot' ? 'Tanggal bayar terakhir' : 'Tanggal bayar') + '</span><strong class="text-text-secondary">' + esc(formatPaymentDate(paymentDate2)) + '</strong></div></div>'
-                : '<div class="flex items-center justify-between gap-3 text-text-muted text-[11px]"><span class="min-w-0 truncate">' + esc(invNum2) + ' · ' + esc(invDate2) + '</span><span>' + esc(st.status) + '</span></div>';
+                : '<div class="flex items-center justify-between gap-3 text-text-muted text-[11px]"><span class="min-w-0 truncate">' + esc(invNum2) + ' · ' + esc(invDate2) + '</span><span class="shrink-0 font-semibold" style="color:' + (st.sisa <= 0 ? 'var(--status-success)' : (st.isPartial ? 'var(--status-warning)' : (FADE_ENGINE.isDueOrLate(st) ? 'var(--status-danger)' : 'var(--text-secondary)'))) + '">' + esc(st.sisa <= 0 ? 'Lunas' : (st.isPartial ? 'Bayar sebagian' : FADE_ENGINE.statusLabel(st))) + '</span></div>';
               card.innerHTML =
                 '<div class="flex items-center justify-between gap-3 font-semibold text-text-primary">' +
-                  '<span class="min-w-0 truncate">' + esc(invStore2) + (kpiType === 'pembayaran' ? '' : ' · ' + qtyValue.toLocaleString('id-ID') + ' pcs') + '</span>' +
+                  '<span class="min-w-0 truncate">' + esc(invStore2) + '</span>' +
                   '<span class="shrink-0 tabular-nums">' + contribution + '</span>' +
                 '</div>' +
-                '<div class="flex items-center justify-between gap-3 text-text-muted text-[11px]">' +
+                (kpiType === 'pembayaran' ? '<div class="flex items-center justify-between gap-3 text-text-muted text-[11px]">' +
                   '<span class="min-w-0 truncate">' + esc(invNum2) + '</span>' +
                   '<span>' + (isCollectionRow ? 'Collection' : esc(st.status)) + '</span>' +
-                '</div>' +
+                '</div>' : '') +
                 invoiceDateDetails +
                 (kpiType === 'pembayaran' ? '<div class="text-[10px] font-medium text-accent">' + esc(paymentOrigin) + '</div>' : '') +
                 '<span class="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-accent">' + 'Detail invoice' + ' <span aria-hidden="true">→</span></span>';
