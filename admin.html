@@ -20,7 +20,7 @@
     #storeSearchDetail section:last-child th,
     #storeSearchDetail section:last-child td { white-space: nowrap; }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204a">
+  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204b">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -1162,6 +1162,7 @@
   <script src="./assets/js/store.js?v=20261204a"></script>
   <script src="./assets/js/supabase-auth.js?v=20261202d"></script>
   <script src="./assets/js/components/store-drawer.js?v=20261204a"></script>
+  <script src="./assets/js/components/store-detail-view.js?v=20261204a"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
   <script src="./assets/js/vendor/xlsx-reader.js?v=20261201f"></script>
   <script src="./assets/js/vendor/xlsx-writer.js?v=20261202a"></script>
@@ -1538,7 +1539,7 @@
         }).join('');
         document.getElementById('storeSearchDrawerTitle').textContent = selectedStore.name;
         document.getElementById('storeSearchDrawerSubtitle').textContent = storeInvoices.length.toLocaleString('id-ID') + ' invoice dalam cakupan data yang dapat diakses';
-        detail.innerHTML = '<div class="flex flex-col gap-4"><div><h3 class="text-sm font-bold text-text-primary">' + esc(selectedStore.name) + '</h3><p class="mt-1 text-[11px] text-text-muted">' + storeInvoices.length + ' invoice · data sesuai akses akun</p></div><section><h4 class="mb-2 font-semibold text-text-primary">Riwayat pembelian bulanan</h4><div class="overflow-x-auto rounded-lg border border-border-subtle"><table class="w-full text-left"><thead class="bg-surface-1 text-[10px] uppercase text-text-muted"><tr><th class="p-2.5">Bulan</th><th class="p-2.5 text-right">Invoice</th><th class="p-2.5 text-right">Qty</th><th class="p-2.5 text-right">Nilai</th></tr></thead><tbody class="divide-y divide-border-subtle">' + monthRows + '</tbody></table></div></section><section><h4 class="mb-2 font-semibold text-text-primary">Status reward toko</h4>' + (rewards.length ? '<div class="flex flex-col gap-2">' + rewards.map(function (reward) { var sourceInvoices = reward.relatedInvoiceIds || reward.primaryInvoiceId || 'Invoice sumber tidak dicantumkan'; var rewardCode = reward.rewardId || reward.Reward_ID || reward.reward_id || ''; return '<div class="p-3 rounded-lg border border-border-subtle bg-surface-1 flex items-center justify-between gap-3"><span class="min-w-0 text-text-secondary">' + esc(reward.programMonth || reward.sourceInvoiceMonth || 'Periode sumber') + '<small class="mt-1 block text-[10px] text-text-muted">' + (rewardCode ? 'Catatan ' + esc(rewardCode) + ' · ' : '') + esc(sourceInvoices) + '</small></span><span class="shrink-0 text-right"><strong class="block text-status-success">Rp ' + Number(reward.totalReward || 0).toLocaleString('id-ID') + '</strong><span class="mt-1 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-medium ' + rewardStatusClasses(reward.salesStatus || reward.sourceStatus) + '">' + esc(reward.salesStatus || reward.sourceStatus || 'Status belum dicantumkan') + '</span></span></div>'; }).join('') + '</div>' : '<p class="p-3 rounded-lg border border-border-subtle bg-surface-1 text-text-muted">Belum ada catatan reward untuk toko ini.</p>') + '</section><section><h4 class="mb-2 font-semibold text-text-primary">Riwayat invoice</h4><div class="hidden xl:block overflow-x-auto rounded-lg border border-border-subtle"><table class="w-full text-left"><thead class="bg-surface-1 text-[10px] uppercase text-text-muted"><tr><th class="p-2.5">No. Invoice</th><th class="p-2.5">Tanggal</th><th class="p-2.5">Tanggal Bayar</th><th class="p-2.5 text-right">Nilai</th><th class="p-2.5">Status</th><th class="p-2.5 text-right">Aksi</th></tr></thead><tbody class="divide-y divide-border-subtle">' + invoiceRows + '</tbody></table></div><div class="xl:hidden flex flex-col gap-2">' + invoiceCards + '</div></section></div>';
+        detail.innerHTML = FADE_STORE_DETAIL.render({ invoices: storeInvoices, rewards: rewards, asOf: asOf, rewardStatusClasses: rewardStatusClasses });
         detail.querySelectorAll('[data-store-invoice]').forEach(function (button) {
           button.addEventListener('click', function () {
             storeSearchInvoiceReturn = { storeName: selectedStoreSearchName, storeId: selectedStoreSearchId };
