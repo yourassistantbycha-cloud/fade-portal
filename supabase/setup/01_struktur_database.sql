@@ -1,4 +1,4 @@
--- FADE · Langkah 1: struktur database (gabungan 17 migrasi, urut nama file)
+-- FADE · Langkah 1: struktur database (gabungan 18 migrasi, urut nama file)
 -- Jalankan sekali di Supabase > SQL Editor pada project BARU.
 
 -- ================= 202611250001_fade_backend_access.sql =================
@@ -2010,3 +2010,10 @@ grant execute on function public.fade_manager_can_read_active_sales_data(text, j
 grant execute on function public.fade_sales_can_read_own_sales_data(jsonb) to authenticated;
 
 commit;
+
+-- ================= 202612040011_import_statement_timeout.sql =================
+-- Impor master (5 sheet, ~5.000 baris + snapshot pemulihan) melewati batas
+-- bawaan Supabase 8 detik untuk role authenticated, sehingga upload ulang gagal
+-- dengan "canceling statement due to statement timeout". Naikkan ke 120 detik.
+alter role authenticated set statement_timeout = '120s';
+notify pgrst, 'reload config';
