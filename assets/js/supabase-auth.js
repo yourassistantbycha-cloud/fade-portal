@@ -14,7 +14,7 @@
       restoreSession: async function () { return null; },
       signIn: async function () { throw new Error('Layanan login belum tersedia. Muat ulang halaman dan coba lagi.'); },
       signOut: async function () { root.FADE_STORE.clearSession(); },
-      routeForRole: function (role) { return role === 'sales' ? './sales.html#dashboard' : './admin.html#dashboard'; },
+      routeForRole: function (role) { return (role === 'sales' ? './sales.html' : './admin.html') + '?t=' + Date.now() + '#dashboard'; },
       loadDataset: async function () { throw new Error('Data dashboard belum bisa dimuat.'); },
       persistInvoices: async function () { throw new Error('Layanan penyimpanan belum tersedia.'); },
       persistMasterDataset: async function () { throw new Error('Impor master atomik belum tersedia.'); },
@@ -601,7 +601,8 @@
   }
 
   function routeForRole(role) {
-    return role === 'sales' ? './sales.html#dashboard' : './admin.html#dashboard';
+    // ?t= memastikan browser selalu mengambil halaman terbaru setelah login (tidak pakai cache lama).
+    return (role === 'sales' ? './sales.html' : './admin.html') + '?t=' + Date.now() + '#dashboard';
   }
 
   root.FADE_AUTH = {
