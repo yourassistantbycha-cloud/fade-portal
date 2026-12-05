@@ -20,7 +20,7 @@
     #storeSearchDetail section:last-child th,
     #storeSearchDetail section:last-child td { white-space: nowrap; }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261204r">
+  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261205a">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -1165,19 +1165,19 @@
   <script src="./assets/js/engine/validator.js?v=20261205a"></script>
   <script src="./assets/js/engine/excel-importer.js?v=20261204a"></script>
   <script src="./assets/js/engine/master-data-importer.js?v=20261204b"></script>
-  <script src="./assets/js/engine/business-engine.js?v=20261205a"></script>
+  <script src="./assets/js/engine/business-engine.js?v=20261205b"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./assets/js/fade-config.js?v=20261204b"></script>
-  <script src="./assets/js/store.js?v=20261205a"></script>
+  <script src="./assets/js/store.js?v=20261205b"></script>
   <script src="./assets/js/supabase-auth.js?v=20261205a"></script>
   <script src="./assets/js/components/store-drawer.js?v=20261204b"></script>
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
-  <script src="./assets/js/components/handover-view.js?v=20261204e"></script>
+  <script src="./assets/js/components/handover-view.js?v=20261205b"></script>
   <script src="./assets/js/components/invoice-list-panel.js?v=20261204g"></script>
   <script src="./assets/js/components/welcome-greeting.js?v=20261204a"></script>
-  <script src="./assets/js/components/upload-change-preview.js?v=20261204b"></script>
+  <script src="./assets/js/components/upload-change-preview.js?v=20261205b"></script>
   <script src="./assets/js/components/store-detail-view.js?v=20261204h"></script>
-  <script src="./assets/js/components/trend-chart.js?v=20261205a"></script>
+  <script src="./assets/js/components/trend-chart.js?v=20261205b"></script>
   <script src="./assets/js/vendor/xlsx-reader.js?v=20261204a"></script>
   <script src="./assets/js/vendor/xlsx-writer.js?v=20261202a"></script>
   <script src="./assets/js/engine/master-exporter.js?v=20261202d"></script>
@@ -2645,7 +2645,9 @@
             var invId = inv.invoice_id || inv.id || '-';
 
             var statusBadge = '';
-            if (evalState.status === 'Lunas') {
+            if (evalState.isCancelled) {
+              statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-surface-2 text-text-muted border border-border-default line-through decoration-1">Batal</span>';
+            } else if (evalState.status === 'Lunas') {
               statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-status-success/15 text-status-success">Lunas</span>';
             } else if (evalState.isPartial) {
               statusBadge = '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-status-warning/15 text-status-warning">Sebagian' + (evalState.hariTerlambat ? ' · ' + evalState.hariTerlambat + 'h terlambat' : '') + '</span>';
@@ -3503,6 +3505,8 @@
                 outstanding: keepPrevious('outstanding_idr', existingInvoice && existingInvoice.outstanding) ?? r.outstanding_idr,
                 lastPaymentDate: keepPrevious('last_payment_date', existingInvoice && existingInvoice.lastPaymentDate) ?? r.last_payment_date,
                 status: keepPrevious('payment_status', existingInvoice && existingInvoice.status) || r.payment_status,
+                statusBayarRaw: r.payment_status ? String(r.payment_status).trim() : (existingInvoice && existingInvoice.statusBayarRaw) || null,
+                cancelled: r.payment_status ? /^(batal|dibatalkan|cancel)/i.test(String(r.payment_status).trim()) : !!(existingInvoice && existingInvoice.cancelled),
                 sourceRow: sourceInvoiceRow ? sourceInvoiceRow.slice() : null,
                 sourceHeaders: invoiceHeader.slice()
               };

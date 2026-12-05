@@ -121,7 +121,18 @@
   }
 
   // Invoice State calculation as of a specific date
+  // Revisi 5 Des: invoice dengan Status_Bayar "Batal" tidak dihitung di KPI mana pun.
+  function isCancelledInvoice(inv) {
+    if (!inv) return false;
+    if (inv.cancelled === true) return true;
+    var raw = String(inv.statusBayarRaw || inv.status_bayar || inv.payment_status || inv.status || '').trim().toLowerCase();
+    return /^(batal|dibatalkan|cancel|cancelled|canceled|void)\b/.test(raw);
+  }
+
   function evaluateInvoiceState(inv, asOfIso) {
+    if (isCancelledInvoice(inv)) {
+      return { revenue: 0, dibayar: 0, penyelesaian: 0, sisa: 0, status: 'Batal', isPartial: false, hariTerlambat: 0, bisaDitagihkan: false, dueDate: inv.due_date || inv.dueDate || null, isCancelled: true };
+    }
     var asOfDate = d(asOfIso);
     var rev = Number(inv.invoice_total_idr != null ? inv.invoice_total_idr : (inv.invoiceTotal != null ? inv.invoiceTotal : (inv.revenue || inv.r || 0)));
     var settl = Number(inv.other_settlement_idr != null ? inv.other_settlement_idr : (inv.otherSettlement != null ? inv.otherSettlement : (inv.penyelesaian || inv.o || 0)));
@@ -255,6 +266,7 @@
   }
 
   function filterByAttribution(invoices, attribution, role, userSalesName, selectedSales) {
+    invoices = (invoices || []).filter(function (inv) { return !isCancelledInvoice(inv); });
     var getter = attribution === 'payment' ? getPaymentSalesName : (attribution === 'order' ? getOrderSalesName : getCurrentSalesName);
     if (role === 'sales') {
       return (invoices || []).filter(function (invoice) { return salesNamesMatch(getter(invoice), userSalesName); });
@@ -286,6 +298,7 @@
 
   function calculateSummary(invoices, targets, options) {
     options = options || {};
+    invoices = (invoices || []).filter(function (inv) { return !isCancelledInvoice(inv); });
     var role = options.role || 'admin';
     var userSales = options.userSales || null;
     var selectedSales = options.selectedSales || 'all';
@@ -739,6 +752,7 @@
   var Engine = {
     evaluateInvoiceState: evaluateInvoiceState,
     statusLabel: statusLabel,
+    isCancelledInvoice: isCancelledInvoice,
     computeDataDate: computeDataDate,
     setDataDate: setDataDate,
     isDueOrLate: isDueOrLate,

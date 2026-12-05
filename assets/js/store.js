@@ -265,7 +265,8 @@
       outstanding: outstanding,
       lastPaymentDate: paidTotal > 0 ? (data.lastPaymentDate || data.last_payment_date || data.tglBayarTerakhir || null) : null,
       status: status,
-      statusBayarRaw: data.statusBayarRaw || (status === 'PAID' ? 'Lunas' : (status === 'PARTIAL' ? 'Sebagian Terbayar' : 'Belum Bayar')),
+      statusBayarRaw: /^(batal|dibatalkan|cancel)/i.test(String(data.statusBayarRaw || data.status || data.payment_status || '').trim()) ? 'Batal' : (data.statusBayarRaw || (status === 'PAID' ? 'Lunas' : (status === 'PARTIAL' ? 'Sebagian Terbayar' : 'Belum Bayar'))),
+      cancelled: data.cancelled === true || /^(batal|dibatalkan|cancel)/i.test(String(data.statusBayarRaw || data.status || data.payment_status || '').trim()),
       jenisPartner: data.jenisPartner || data.partnerType || 'Retail',
       statusAkun: data.statusAkun || data.accountStatus || 'Aktif',
       rincianProduk: data.rincianProduk || data.rincian_produk || ''

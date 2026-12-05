@@ -401,6 +401,7 @@
     getFilteredInvoices: function () {
       var self = this;
       return this.invoices.filter(function (inv) {
+        if (window.FADE_ENGINE && FADE_ENGINE.isCancelledInvoice && FADE_ENGINE.isCancelledInvoice(inv)) return false;
         if (self.currentSalesFilter !== 'all' && String(self.currentSalesFilter).toUpperCase() !== 'ARU TEAM') {
           var s = inv.salesKpiOrder || inv.sales_kpi_order || inv.salesName || inv.sales_name;
           if (s !== self.currentSalesFilter) return false;

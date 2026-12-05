@@ -20,6 +20,7 @@
     return (invoices || []).filter(function (inv) {
       var date = inv.invoice_date || inv.date || '';
       if (asOf && date > asOf) return false;
+      if (eng.isCancelledInvoice && eng.isCancelledInvoice(inv)) return false;
       var pic = eng.getCurrentSalesName(inv), order = eng.getOrderSalesName(inv);
       return pic && order && pic.toLowerCase() !== order.toLowerCase();
     }).filter(function (inv) {

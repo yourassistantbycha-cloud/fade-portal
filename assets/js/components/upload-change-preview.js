@@ -27,6 +27,7 @@
     { label: 'Tgl bayar terakhir', keys: ['lastPaymentDate', 'last_payment_date'], type: 'date' }
   ];
   function payStatus(inv) {
+    if (/^(batal|dibatalkan|cancel)/i.test(String(inv.statusBayarRaw || inv.status || '').trim()) || inv.cancelled === true) return 'Batal';
     var total = Number(pick(inv, ['invoiceTotal', 'invoice_total_idr']) || 0);
     var paid = Number(pick(inv, ['paidTotal', 'paid_total_idr']) || 0);
     var settl = Number(pick(inv, ['otherSettlement', 'other_settlement_idr']) || 0);
