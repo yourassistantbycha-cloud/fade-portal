@@ -230,6 +230,7 @@
           outstanding: metric('outstanding_idr'),
           invoiceCount: metric('invoice_count'),
           clientCount: metric('client_count'),
+          targetCollection: header.indexes.target_collection_idr == null ? null : root.FADE_VALIDATOR.parseNumber(row[header.indexes.target_collection_idr]),
           sourceRow: row.slice(),
           sourceHeaders: (rawRows[header.rowIndex] || []).slice()
         }

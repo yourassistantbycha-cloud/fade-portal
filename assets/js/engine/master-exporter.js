@@ -4,7 +4,7 @@
   var SHEET_DEFS = [
     { name: 'Invoice_Collection', headers: ['Invoice_ID', 'Tanggal_Invoice', 'Periode', 'Client_ID', 'Nama_Toko', 'Sales_Historis\n(Cilent Onboard)', 'Sales_Saat_Ini\n(PIC saat ini)', 'Sales_KPI_Order', 'Sales_KPI_Pembayaran', 'KPI_ID QTY', 'Qty_PCS', 'Revenue_IDR', 'Terbayar_IDR', 'Penyelesaian_Lain_IDR', 'Outstanding_IDR', 'Status_Bayar', 'Jatuh_Tempo', 'Hari_Terlambat', 'KPI_ID Pembayaran', 'Tgl_Bayar_Terakhir', 'Jenis_Partner', 'Status_Akun', 'Qty_Gratis_PCS', 'Rincian_Produk', 'Client_Unik_Flag', 'PIC_Performance'] },
     { name: 'Invoice_Detail', headers: ['Invoice_ID', 'Tanggal_Invoice', 'Client_ID', 'Nama_Toko', 'Sales_Saat_Ini', 'Jenis_Transaksi', 'SKU', 'Nama_Produk', 'Kategori', 'Status_Baris', 'Qty', 'Harga_Satuan_IDR', 'Net_IDR', 'Potongan_Baris_IDR', 'Catatan', 'Alokasi_Diskon_Faktur_IDR', 'Net_Setelah_Diskon_Faktur_IDR', 'Sales_KPI_Order', 'KPI_ID QTY'] },
-    { name: 'Sales_Monthly', headers: ['KPI_ID', 'Periode', 'Sales', 'Jenis_Sales', 'Target_PCS', 'Qty_Terjual', 'Achievement', 'Gap_PCS', 'Revenue_IDR', 'Terbayar_IDR', 'Outstanding_IDR', 'Invoice_Count', 'Client_Count'] },
+    { name: 'Sales_Monthly', headers: ['KPI_ID', 'Periode', 'Sales', 'Jenis_Sales', 'Target_PCS', 'Qty_Terjual', 'Achievement', 'Gap_PCS', 'Revenue_IDR', 'Terbayar_IDR', 'Outstanding_IDR', 'Invoice_Count', 'Client_Count', 'Target_Collection_IDR'] },
     { name: 'Client_Reward_Tracking', headers: ['Reward_ID', 'Nama_Toko', 'Invoice_ID_Utama', 'Nomor_Invoice_Terkait', 'Jumlah_Invoice', 'PIC_Collection', 'Bulan_Program', 'Bulan_Invoice_Sumber', 'Nilai_Invoice_Sumber_IDR', 'Qty_Device', 'Qty_Liquid', 'Qty_Cartridge', 'Rebate_Toko_IDR', 'Insentif_Vaporista_IDR', 'Xtra_Incentive_IDR', 'Total_Reward_IDR', 'Status_Reward_Sumber', 'Invoice_Ditemukan', 'Outstanding_Invoice_IDR', 'Tanggal_Pelunasan', 'Jadwal_Pencairan', 'Status_Reward_Untuk_Sales', 'Catatan_Status', 'Tanggal_Cair_Aktual', 'Metode_Reward', 'Catatan_Sumber', 'Tab_Referensi', 'Cutoff_Accurate', 'Pesan_Ke_Client', 'Jenis_Partner', 'Client_ID'] },
     { name: 'Consignment_Saldo', headers: ['Client_ID', 'Nama_Toko', 'Sales Historis ( Cilent Onboard )', 'Sales_Saat_Ini_PIC', 'SKU', 'Nama_Produk', 'Kategori', 'Qty_Titip', 'Qty_Terbayar', 'Qty_Retur_Rusak', 'Qty_Sisa', 'Subtotal_Sisa_IDR', 'Qty_Hitung_Fisik', 'Selisih_Fisik_vs_Sisa', 'Status_Stok', 'Catatan'] }
   ];
@@ -61,7 +61,7 @@
     return metrics.map(function (metric) {
       var key = metric.key || (metric.salesId + '|' + metric.period);
       var target = Object.prototype.hasOwnProperty.call(targetMap, key) ? targetMap[key] : null;
-      var fallback = [key, metric.period, metric.salesName, '', metric.targetSet === false ? '' : target, metric.qty, '', '', metric.revenue, metric.paid, metric.outstanding, metric.invoiceCount, metric.clientCount];
+      var fallback = [key, metric.period, metric.salesName, '', metric.targetSet === false ? '' : target, metric.qty, '', '', metric.revenue, metric.paid, metric.outstanding, metric.invoiceCount, metric.clientCount, metric.targetCollection != null ? metric.targetCollection : ''];
       return sourceOr(metric, fallback, SHEET_DEFS[2].headers, [0, 1, 2, 4, 5, 8, 9, 10, 11, 12]);
     });
   }
@@ -75,7 +75,7 @@
   var NUMBER_COLUMNS = {
     Invoice_Collection: [10, 11, 12, 13, 14, 17, 22, 24],
     Invoice_Detail: [10, 11, 12, 13],
-    Sales_Monthly: [4, 5, 6, 7, 8, 9, 10, 11, 12],
+    Sales_Monthly: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
     Client_Reward_Tracking: [4, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18],
     Consignment_Saldo: [7, 8, 9, 10, 11, 12, 13]
   };

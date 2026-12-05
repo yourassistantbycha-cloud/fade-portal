@@ -516,6 +516,10 @@
     // Target and Achievement
     var targetValue = 0;
     var targetStatus = 'not_set';
+    // Revisi 5 Des: target Collection resmi dari Sales_Monthly.Target_Collection_IDR (jika diisi untuk semua bulan/sales di periode).
+    var officialCollectionTarget = 0;
+    var officialCollectionCount = 0;
+    var collectionTargetEntries = 0;
     var hasSetTarget = false;
     var hasUnsetTarget = false;
     var activeSalesKey = role === 'sales' ? userSales : (selectedSales === 'all' ? null : selectedSales);
@@ -533,7 +537,8 @@
           rawSalesName: String((meta && meta.salesName) || '').trim(),
           salesId: salesId,
           target: targets[targetKey],
-          targetSet: meta ? meta.targetSet !== false : targets[targetKey] != null
+          targetSet: meta ? meta.targetSet !== false : targets[targetKey] != null,
+          targetCollection: meta && meta.targetCollection != null && meta.targetCollection !== '' && !isNaN(Number(meta.targetCollection)) ? Number(meta.targetCollection) : null
         };
       });
       if (role === 'sales_manager') {
@@ -544,6 +549,8 @@
 
       function addTarget(entry) {
         if (!entry) return;
+        collectionTargetEntries++;
+        if (entry.targetCollection != null) { officialCollectionTarget += entry.targetCollection; officialCollectionCount++; }
         if (!entry.targetSet || entry.target == null) {
           hasUnsetTarget = true;
           return;
@@ -595,6 +602,10 @@
     var targetPartial = targetStatus === 'incomplete';
     if (targetPartial) targetStatus = 'set';
     var achievementPct = targetStatus === 'set' && targetValue > 0 ? +((totalQty / targetValue) * 100).toFixed(2) : null;
+    var useOfficialCollection = collectionTargetEntries > 0 && officialCollectionCount === collectionTargetEntries && officialCollectionTarget > 0;
+    var collectionResult = useOfficialCollection
+      ? { realisasi: totalPayments, target: officialCollectionTarget, pct: +((totalPayments / officialCollectionTarget) * 100).toFixed(2) }
+      : collectionAchievement(totalPayments, periodBisaDitagihkan + periodBelumJatuhTempo);
 
     return {
       role: role,
@@ -642,9 +653,10 @@
       achievement: achievementPct,
       // Revisi 02 Des #6: Collection = uang masuk pada periode dibanding total tagihan
       // yang menjadi tanggung jawab cakupan ini (uang masuk + sisa outstanding PIC).
-      collectionTarget: collectionAchievement(totalPayments, periodBisaDitagihkan + periodBelumJatuhTempo).target,
-      collectionAchievement: collectionAchievement(totalPayments, periodBisaDitagihkan + periodBelumJatuhTempo).pct,
-      averageAchievement: averageOf([achievementPct, collectionAchievement(totalPayments, periodBisaDitagihkan + periodBelumJatuhTempo).pct])
+      collectionTarget: collectionResult.target,
+      collectionAchievement: collectionResult.pct,
+      collectionTargetOfficial: useOfficialCollection,
+      averageAchievement: averageOf([achievementPct, collectionResult.pct])
     };
   }
 

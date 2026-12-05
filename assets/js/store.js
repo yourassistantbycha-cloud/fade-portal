@@ -340,6 +340,15 @@
     return readCachedValue(STORAGE_KEYS.TARGETS, {});
   }
 
+  // Ambil nilai metrik Sales_Monthly berdasarkan nama header (posisi kolom bisa bergeser, mis. kolom Target_Collection_IDR baru).
+  function monthlySourceValue(data, headerName, fallbackIndex) {
+    var source = Array.isArray(data.sourceRow) ? data.sourceRow : [];
+    var headers = Array.isArray(data.sourceHeaders) ? data.sourceHeaders : [];
+    var idx = headers.findIndex(function (h) { return String(h || '').trim().toLowerCase() === headerName; });
+    if (idx < 0) idx = headers.length ? -1 : fallbackIndex;
+    return idx < 0 ? 0 : Number(source[idx] || 0);
+  }
+
   function getSalesMonthlyMetrics() {
     return readCachedValue(STORAGE_KEYS.SALES_MONTHLY, []);
   }
@@ -368,12 +377,13 @@
             targetSet: targetSet,
             sourceRow: Array.isArray(data.sourceRow) ? data.sourceRow.slice() : [],
             sourceHeaders: Array.isArray(data.sourceHeaders) ? data.sourceHeaders.slice() : [],
-            qty: data.qty != null ? Number(data.qty) : Number(source[5] || 0),
-            revenue: data.revenue != null ? Number(data.revenue) : Number(source[8] || 0),
-            paid: data.paid != null ? Number(data.paid) : Number(source[9] || 0),
-            outstanding: data.outstanding != null ? Number(data.outstanding) : Number(source[10] || 0),
-            invoiceCount: data.invoiceCount != null ? Number(data.invoiceCount) : Number(source[11] || 0),
-            clientCount: data.clientCount != null ? Number(data.clientCount) : Number(source[12] || 0)
+            qty: data.qty != null ? Number(data.qty) : monthlySourceValue(data, 'qty_terjual', 5),
+            revenue: data.revenue != null ? Number(data.revenue) : monthlySourceValue(data, 'revenue_idr', 8),
+            paid: data.paid != null ? Number(data.paid) : monthlySourceValue(data, 'terbayar_idr', 9),
+            outstanding: data.outstanding != null ? Number(data.outstanding) : monthlySourceValue(data, 'outstanding_idr', 10),
+            invoiceCount: data.invoiceCount != null ? Number(data.invoiceCount) : monthlySourceValue(data, 'invoice_count', 11),
+            clientCount: data.clientCount != null ? Number(data.clientCount) : monthlySourceValue(data, 'client_count', 12),
+            targetCollection: data.targetCollection != null ? Number(data.targetCollection) : null
           };
         });
         writeCachedValue(STORAGE_KEYS.SALES_MONTHLY, monthlyRecords);
@@ -485,12 +495,13 @@
         targetSet: targetSet,
         sourceRow: Array.isArray(data.sourceRow) ? data.sourceRow.slice() : [],
         sourceHeaders: Array.isArray(data.sourceHeaders) ? data.sourceHeaders.slice() : [],
-        qty: data.qty != null ? Number(data.qty) : Number(source[5] || 0),
-        revenue: data.revenue != null ? Number(data.revenue) : Number(source[8] || 0),
-        paid: data.paid != null ? Number(data.paid) : Number(source[9] || 0),
-        outstanding: data.outstanding != null ? Number(data.outstanding) : Number(source[10] || 0),
-        invoiceCount: data.invoiceCount != null ? Number(data.invoiceCount) : Number(source[11] || 0),
-        clientCount: data.clientCount != null ? Number(data.clientCount) : Number(source[12] || 0)
+        qty: data.qty != null ? Number(data.qty) : monthlySourceValue(data, 'qty_terjual', 5),
+        revenue: data.revenue != null ? Number(data.revenue) : monthlySourceValue(data, 'revenue_idr', 8),
+        paid: data.paid != null ? Number(data.paid) : monthlySourceValue(data, 'terbayar_idr', 9),
+        outstanding: data.outstanding != null ? Number(data.outstanding) : monthlySourceValue(data, 'outstanding_idr', 10),
+        invoiceCount: data.invoiceCount != null ? Number(data.invoiceCount) : monthlySourceValue(data, 'invoice_count', 11),
+        clientCount: data.clientCount != null ? Number(data.clientCount) : monthlySourceValue(data, 'client_count', 12),
+        targetCollection: data.targetCollection != null ? Number(data.targetCollection) : null
       });
     });
     var memoryCache = {};
