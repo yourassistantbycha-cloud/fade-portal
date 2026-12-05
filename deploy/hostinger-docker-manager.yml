@@ -5,8 +5,8 @@ services:
     image: docker:27-cli
     restart: "no"
     environment:
-      APP_DOMAIN: srv2232903.hstgr.cloud
-      STUDIO_DOMAIN: srv2232903.hstgr.cloud:8443
+      APP_DOMAIN: sales.fadeportal.com
+      STUDIO_DOMAIN: db.fadeportal.com
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /opt/fade:/opt/fade

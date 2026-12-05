@@ -9,8 +9,8 @@ SB=$ROOT/supabase
 PORTAL=$ROOT/fade-portal
 RUNTIME=$ROOT/runtime
 SB_REF=${SB_REF:-self-hosted/v0.8.6}
-APP_DOMAIN=${APP_DOMAIN:-srv2232903.hstgr.cloud}
-STUDIO_DOMAIN=${STUDIO_DOMAIN:-srv2232903.hstgr.cloud:8443}
+APP_DOMAIN=${APP_DOMAIN:-sales.fadeportal.com}
+STUDIO_DOMAIN=${STUDIO_DOMAIN:-db.fadeportal.com}
 PORTAL_REPO=${PORTAL_REPO:-https://github.com/yourassistantbycha-cloud/fade-portal.git}
 
 log() { echo "[fade-bootstrap] $*"; }
