@@ -1,0 +1,45 @@
+# Dashboard FADE + API Supabase (sales.*) dan Supabase Studio terlindungi (db.*).
+{$APP_DOMAIN} {
+    @supabase_api path /auth/v1/* /rest/v1/*
+    handle @supabase_api {
+        reverse_proxy api-gw:8000
+    }
+
+    handle /runtime-config.js {
+        root * /srv/runtime
+        header Cache-Control "no-store"
+        file_server
+    }
+
+    @private path /supabase/* /scripts/* /tests/* /deploy/* /.git* /.github/* /node_modules/* *.md
+    handle @private {
+        respond 404
+    }
+
+    handle {
+        root * /srv/fade-portal
+        @html path *.html /
+        header @html Cache-Control "no-cache"
+        file_server
+    }
+
+    header -server
+    header X-Robots-Tag "noindex, nofollow"
+}
+
+{$PROXY_DOMAIN} {
+    @supabase_api path /auth/v1/* /rest/v1/* /graphql/v1 /realtime/v1/* /storage/v1/* /functions/v1/* /mcp /sso/* /.well-known/oauth-authorization-server/auth/v1
+    handle @supabase_api {
+        reverse_proxy api-gw:8000
+    }
+
+    handle {
+        basic_auth {
+            import /config/dashboard-auth
+        }
+        reverse_proxy studio:3000
+    }
+
+    header -server
+    header X-Robots-Tag "noindex, nofollow"
+}

@@ -1,0 +1,14 @@
+# Tempel di Hostinger › VPS › Docker Manager › Compose (manual). Tidak berisi secret.
+services:
+  fade-bootstrap:
+    image: docker:27-cli
+    restart: "no"
+    environment:
+      APP_DOMAIN: sales.fadeintheclouds.com
+      STUDIO_DOMAIN: db.fadeintheclouds.com
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /opt/fade:/opt/fade
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - apk add --no-cache git openssl curl >/dev/null && curl -fsSL https://raw.githubusercontent.com/yourassistantbycha-cloud/fade-portal/main/deploy/bootstrap.sh -o /tmp/bootstrap.sh && sh /tmp/bootstrap.sh

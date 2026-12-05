@@ -1,0 +1,28 @@
+# Overlay FADE di atas docker-compose.yml + docker-compose.caddy.yml resmi Supabase.
+services:
+  caddy:
+    volumes:
+      - ./volumes/proxy/caddy:/etc/caddy
+      - caddy_data:/data
+      - caddy_config:/config
+      - /opt/fade/fade-portal:/srv/fade-portal:ro
+      - /opt/fade/runtime:/srv/runtime:ro
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN}
+
+  # Database tidak dibuka ke internet (akses lewat Studio di db.fadeintheclouds.com).
+  supavisor:
+    ports: !reset []
+
+  # Tarik kode dashboard terbaru dari GitHub tiap 2 menit (push ke main = otomatis tayang di VPS).
+  fade-portal-sync:
+    container_name: fade-portal-sync
+    image: alpine/git:latest
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        git config --global --add safe.directory /srv/fade-portal
+        while true; do git -C /srv/fade-portal pull --ff-only -q || true; sleep 120; done
+    volumes:
+      - /opt/fade/fade-portal:/srv/fade-portal
