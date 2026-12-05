@@ -68,6 +68,11 @@
       aliases: ['status_akun', 'account_status']
     },
     {
+      key: 'keterangan',
+      mandatory: false,
+      aliases: ['keterangan', 'catatan', 'notes', 'remark']
+    },
+    {
       key: 'partner_type',
       mandatory: false,
       aliases: ['jenis_partner', 'partner_type']
@@ -335,6 +340,7 @@
           ? String(raw.sales_performance || raw.sales_saat_ini).trim()
           : (raw.sales_kpi_pembayaran ? String(raw.sales_kpi_pembayaran).trim() : null),
         account_status: raw.account_status ? String(raw.account_status).trim() : null,
+        keterangan: raw.keterangan ? String(raw.keterangan).trim() : null,
         partner_type: raw.partner_type ? String(raw.partner_type).trim() : null,
         qty_free: Validator.parseNumber(raw.qty_free) || 0,
         sales_performance: raw.sales_performance ? String(raw.sales_performance).trim() : String(raw.sales_saat_ini || raw.sales_kpi_order || '').trim(),

@@ -20,7 +20,7 @@
     #storeSearchDetail section:last-child th,
     #storeSearchDetail section:last-child td { white-space: nowrap; }
   </style>
-  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261205a">
+  <link rel="stylesheet" href="./assets/css/tw-admin.css?v=20261205b">
 </head>
 <body class="bg-canvas text-text-primary min-h-screen antialiased flex flex-col selection:bg-accent selection:text-white" style="visibility:hidden">
 
@@ -1163,7 +1163,7 @@
   <!-- 6. ENGINE & APPLICATION CONTROLLER                                   -->
   <!-- ==================================================================== -->
   <script src="./assets/js/engine/validator.js?v=20261205a"></script>
-  <script src="./assets/js/engine/excel-importer.js?v=20261204a"></script>
+  <script src="./assets/js/engine/excel-importer.js?v=20261205c"></script>
   <script src="./assets/js/engine/master-data-importer.js?v=20261205c"></script>
   <script src="./assets/js/engine/business-engine.js?v=20261205c"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1175,7 +1175,7 @@
   <script src="./assets/js/components/handover-view.js?v=20261205b"></script>
   <script src="./assets/js/components/invoice-list-panel.js?v=20261204g"></script>
   <script src="./assets/js/components/welcome-greeting.js?v=20261204a"></script>
-  <script src="./assets/js/components/upload-change-preview.js?v=20261205b"></script>
+  <script src="./assets/js/components/upload-change-preview.js?v=20261205c"></script>
   <script src="./assets/js/components/store-detail-view.js?v=20261204h"></script>
   <script src="./assets/js/components/trend-chart.js?v=20261205b"></script>
   <script src="./assets/js/vendor/xlsx-reader.js?v=20261204a"></script>
@@ -2690,7 +2690,7 @@
                 '<td class="py-3 px-3.5 text-right tabular-nums text-xs font-semibold text-text-primary min-w-[130px]">Rp ' + total.toLocaleString('id-ID') + '</td>' +
                 '<td class="py-3 px-3.5 text-right tabular-nums text-xs text-status-success font-medium min-w-[115px]">Rp ' + paid.toLocaleString('id-ID') + '</td>' +
                 '<td class="py-3 px-3.5 text-right tabular-nums text-xs ' + (outstanding > 0 ? 'text-status-danger' : 'text-text-muted') + ' font-medium min-w-[125px]">Rp ' + outstanding.toLocaleString('id-ID') + '</td>' +
-                '<td class="py-3 px-3.5 text-center min-w-[170px]">' + statusBadge + '</td>' +
+                '<td class="py-3 px-3.5 text-center min-w-[170px]">' + statusBadge + (inv.keterangan ? '<div class="mt-1 text-[10px] text-text-muted truncate max-w-[200px] mx-auto" title="' + esc(inv.keterangan) + '">' + esc(inv.keterangan) + '</div>' : '') + '</td>' +
                 actionsHtml;
               tbody.appendChild(tr);
             }
@@ -3506,6 +3506,7 @@
                 lastPaymentDate: keepPrevious('last_payment_date', existingInvoice && existingInvoice.lastPaymentDate) ?? r.last_payment_date,
                 status: keepPrevious('payment_status', existingInvoice && existingInvoice.status) || r.payment_status,
                 statusBayarRaw: r.payment_status ? String(r.payment_status).trim() : (existingInvoice && existingInvoice.statusBayarRaw) || null,
+                keterangan: invoiceHeader.some(function (h) { return /^(keterangan|catatan)/i.test(String(h || '').trim()); }) ? (r.keterangan || '') : ((existingInvoice && existingInvoice.keterangan) || ''),
                 cancelled: r.payment_status ? /^(batal|dibatalkan|cancel)/i.test(String(r.payment_status).trim()) : !!(existingInvoice && existingInvoice.cancelled),
                 sourceRow: sourceInvoiceRow ? sourceInvoiceRow.slice() : null,
                 sourceHeaders: invoiceHeader.slice()
@@ -4330,6 +4331,7 @@
           '<div class="flex flex-col gap-1"><span class="text-text-muted">Atribusi Sales</span><span class="text-xs text-text-secondary">Sales historis: <strong class="text-text-primary">' + esc(getInvoicePicHandover(inv).historical) + '</strong></span><span class="text-xs text-text-secondary">Sales order: <strong class="text-text-primary">' + esc(getInvoicePicHandover(inv).order) + '</strong></span><span class="text-xs text-text-secondary">Sales pembayaran: <strong class="text-text-primary">' + esc(getInvoicePicHandover(inv).payment) + '</strong></span><span class="text-xs text-text-secondary">PIC sekarang: <strong class="text-text-primary">' + esc(getInvoicePicHandover(inv).current) + '</strong></span></div>' +
           '<div class="flex flex-col gap-0.5"><span class="text-text-muted">Tanggal terbit</span><strong class="text-text-primary">' + esc(formatShortIdDate(inv.invoice_date || inv.date)) + '</strong></div>' +
           '<div class="flex flex-col gap-0.5"><span class="text-text-muted">Tanggal bayar terakhir</span><strong class="text-text-primary">' + esc(formatPaymentDate(inv.last_payment_date || inv.lastPaymentDate)) + '</strong></div>' +
+          (inv.keterangan ? '<div class="flex flex-col gap-0.5 sm:col-span-2"><span class="text-text-muted">Keterangan</span><strong class="text-text-primary">' + esc(inv.keterangan) + '</strong></div>' : '') +
           '<div class="flex flex-col gap-0.5"><span class="text-text-muted">Tanggal jatuh tempo</span><strong class="text-text-primary">' + esc(formatShortIdDate(dueDate)) + '</strong></div>' +
           '<div class="flex flex-col gap-0.5"><span class="text-text-muted">Nama toko mitra</span><strong class="text-text-primary">' + esc(store) + '</strong></div>' +
           '<div class="flex flex-col gap-0.5"><span class="text-text-muted">Total kuantitas pesanan</span><strong class="text-text-primary">' + qty.toLocaleString('id-ID') + ' pcs</strong></div>' +

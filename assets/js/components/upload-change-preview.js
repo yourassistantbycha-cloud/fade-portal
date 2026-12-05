@@ -24,7 +24,8 @@
     { label: 'Nilai invoice', keys: ['invoiceTotal', 'invoice_total_idr'], type: 'rp' },
     { label: 'Terbayar', keys: ['paidTotal', 'paid_total_idr'], type: 'rp' },
     { label: 'Jatuh tempo', keys: ['dueDate', 'due_date'], type: 'date' },
-    { label: 'Tgl bayar terakhir', keys: ['lastPaymentDate', 'last_payment_date'], type: 'date' }
+    { label: 'Tgl bayar terakhir', keys: ['lastPaymentDate', 'last_payment_date'], type: 'date' },
+    { label: 'Keterangan', keys: ['keterangan'], type: 'text' }
   ];
   function payStatus(inv) {
     if (/^(batal|dibatalkan|cancel)/i.test(String(inv.statusBayarRaw || inv.status || '').trim()) || inv.cancelled === true) return 'Batal';

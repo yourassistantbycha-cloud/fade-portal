@@ -269,7 +269,8 @@
       cancelled: data.cancelled === true || /^(batal|dibatalkan|cancel)/i.test(String(data.statusBayarRaw || data.status || data.payment_status || '').trim()),
       jenisPartner: data.jenisPartner || data.partnerType || 'Retail',
       statusAkun: data.statusAkun || data.accountStatus || 'Aktif',
-      rincianProduk: data.rincianProduk || data.rincian_produk || ''
+      rincianProduk: data.rincianProduk || data.rincian_produk || '',
+      keterangan: data.keterangan || ''
     };
   }
 

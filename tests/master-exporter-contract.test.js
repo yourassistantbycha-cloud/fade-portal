@@ -37,7 +37,7 @@ const sheets = context.FADE_MASTER_EXPORTER.build(store);
 assert.deepEqual(Array.from(sheets, sheet => sheet.name), [
   'Invoice_Collection', 'Invoice_Detail', 'Sales_Monthly', 'Client_Reward_Tracking', 'Consignment_Saldo'
 ]);
-assert.deepEqual(Array.from(sheets, sheet => sheet.rows[0].length), [26, 19, 13, 31, 16], 'export headers must match the approved five-sheet master widths');
+assert.deepEqual(Array.from(sheets, sheet => sheet.rows[0].length), [27, 19, 14, 31, 16], 'export headers must match the approved five-sheet master widths');
 assert.equal(sheets[1].rows[0].length, 19, 'Invoice_Detail must keep all four approved added columns');
 assert.equal(sheets[1].rows[1][15], 10000, 'invoice discount allocation must be exported');
 assert.equal(sheets[1].rows[1][16], 190000, 'net after invoice discount must be exported');
