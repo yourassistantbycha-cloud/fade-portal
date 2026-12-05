@@ -7,6 +7,8 @@ services:
     environment:
       APP_DOMAIN: sales.fadeportal.com
       STUDIO_DOMAIN: db.fadeportal.com
+      # Ganti password Studio: ubah nilai ini (mis. tanggal hari ini) lalu deploy ulang.
+      ROTATE_STUDIO_PASSWORD: ""
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /opt/fade:/opt/fade

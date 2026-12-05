@@ -43,7 +43,9 @@ if [ ! -f .env ]; then
   sh utils/generate-keys.sh --update-env >/dev/null
   rm -f .env.old
   chmod 600 .env
+  SHOW_PW=1
 fi
+SHOW_PW=${SHOW_PW:-0}
 setenv() { if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi; }
 # Pengaturan domain & keamanan diterapkan setiap kali (domain bisa diganti lalu bootstrap dijalankan ulang).
 setenv SUPABASE_PUBLIC_URL "https://$APP_DOMAIN"
@@ -58,6 +60,14 @@ setenv STUDIO_DEFAULT_ORGANIZATION "FADE"
 setenv STUDIO_DEFAULT_PROJECT "FADE-Portal"
 setenv APP_DOMAIN "$APP_DOMAIN"
 grep -q '^DASHBOARD_USERNAME=supabase$' .env && setenv DASHBOARD_USERNAME fadeadmin
+# Ganti password Studio: isi ROTATE_STUDIO_PASSWORD dengan kode baru (mis. tanggal) lalu deploy ulang.
+# Password baru dibuat acak di server; kode yang sama tidak memicu penggantian lagi.
+if [ -n "${ROTATE_STUDIO_PASSWORD:-}" ] && [ "$ROTATE_STUDIO_PASSWORD" != "$(cat "$ROOT/.studio-rotation" 2>/dev/null)" ]; then
+  setenv DASHBOARD_PASSWORD "$(openssl rand -hex 16)"
+  printf '%s' "$ROTATE_STUDIO_PASSWORD" > "$ROOT/.studio-rotation"
+  log "password Studio diganti"
+  SHOW_PW=1
+fi
 cp "$PORTAL/deploy/docker-compose.fade.yml" "$SB/docker-compose.fade.yml"
 cp "$PORTAL/deploy/Caddyfile" "$SB/volumes/proxy/caddy/Caddyfile"
 if grep -q "^COMPOSE_FILE=" .env; then
@@ -91,5 +101,9 @@ if [ ! -f "$ROOT/.schema-applied" ]; then
 fi
 
 log "SELESAI. Dashboard: https://$APP_DOMAIN  ·  Studio: https://$STUDIO_DOMAIN"
-log "Login Studio: user=$(grep '^DASHBOARD_USERNAME=' .env | cut -d= -f2-)  password=$(grep '^DASHBOARD_PASSWORD=' .env | cut -d= -f2-)"
-log "(Simpan password ini, lalu hapus log/ganti password setelah serah terima.)"
+if [ "$SHOW_PW" = 1 ]; then
+  log "Login Studio: user=$(grep '^DASHBOARD_USERNAME=' .env | cut -d= -f2-)  password=$(grep '^DASHBOARD_PASSWORD=' .env | cut -d= -f2-)"
+  log "(Simpan password ini di tempat aman. Jangan di-screenshot/dibagikan.)"
+else
+  log "Password Studio tidak berubah (tidak ditampilkan). Untuk ganti: isi ROTATE_STUDIO_PASSWORD lalu deploy ulang."
+fi
