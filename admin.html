@@ -1162,14 +1162,14 @@
   <!-- ==================================================================== -->
   <!-- 6. ENGINE & APPLICATION CONTROLLER                                   -->
   <!-- ==================================================================== -->
-  <script src="./assets/js/engine/validator.js?v=20261204a"></script>
+  <script src="./assets/js/engine/validator.js?v=20261205a"></script>
   <script src="./assets/js/engine/excel-importer.js?v=20261204a"></script>
   <script src="./assets/js/engine/master-data-importer.js?v=20261204b"></script>
-  <script src="./assets/js/engine/business-engine.js?v=20261204k"></script>
+  <script src="./assets/js/engine/business-engine.js?v=20261205a"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="./assets/js/fade-config.js?v=20261204b"></script>
-  <script src="./assets/js/store.js?v=20261204b"></script>
-  <script src="./assets/js/supabase-auth.js?v=20261204a"></script>
+  <script src="./assets/js/store.js?v=20261205a"></script>
+  <script src="./assets/js/supabase-auth.js?v=20261205a"></script>
   <script src="./assets/js/components/store-drawer.js?v=20261204b"></script>
   <script src="./assets/js/components/consignment-kpi.js?v=20261204c"></script>
   <script src="./assets/js/components/handover-view.js?v=20261204e"></script>
@@ -1177,7 +1177,7 @@
   <script src="./assets/js/components/welcome-greeting.js?v=20261204a"></script>
   <script src="./assets/js/components/upload-change-preview.js?v=20261204b"></script>
   <script src="./assets/js/components/store-detail-view.js?v=20261204h"></script>
-  <script src="./assets/js/components/trend-chart.js?v=20261204c"></script>
+  <script src="./assets/js/components/trend-chart.js?v=20261205a"></script>
   <script src="./assets/js/vendor/xlsx-reader.js?v=20261204a"></script>
   <script src="./assets/js/vendor/xlsx-writer.js?v=20261202a"></script>
   <script src="./assets/js/engine/master-exporter.js?v=20261202d"></script>
@@ -1196,7 +1196,9 @@
       }
       FADE_STORE.init();
       try {
-        FADE_STORE.hydrateFromBackend(await FADE_AUTH.loadDataset());
+        var loadedDataset = await FADE_AUTH.loadDataset();
+        FADE_STORE.hydrateFromBackend(loadedDataset);
+        FADE_ENGINE.setDataDate(loadedDataset.dataAsOf || FADE_ENGINE.computeDataDate(FADE_STORE.getInvoices()));
       } catch (error) {
         window.location.replace('./index.html?error=backend');
         return;
@@ -1271,7 +1273,7 @@
       (function showTodayDate() {
         var el = document.getElementById('todayDateText');
         if (!el) return;
-        var dt = new Date((window.FADE_TODAY || '2026-11-30') + 'T00:00:00');
+        var dt = new Date((window.FADE_TODAY || FADE_DATA_DATE) + 'T00:00:00');
         el.textContent = 'Hari ini: ' + dt.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' });
       })();
 
@@ -1282,9 +1284,36 @@
         el.textContent = text;
       }
 
-      var currentPeriod = '2026-11';
-      var customStartDate = '2026-11-01';
-      var customEndDate = '2026-11-30';
+
+      // Revisi 5 Des: label periode mengikuti tanggal data terakhir (FADE_DATA_DATE).
+      var ID_MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      var ID_MONTHS_LONG = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      function dataMonthStart() { return FADE_DATA_DATE.slice(0, 8) + '01'; }
+      function dataYearStart() { return FADE_DATA_DATE.slice(0, 4) + '-01-01'; }
+      function dmShort(iso, withYear) {
+        var p = String(iso).split('-');
+        return p[2] + ' ' + ID_MONTHS_SHORT[Number(p[1]) - 1] + (withYear ? ' ' + p[0] : '');
+      }
+      function monthRangeLabel() { return dmShort(dataMonthStart()) + ' – ' + dmShort(FADE_DATA_DATE, true); }
+      function ytdRangeLabel() { return dmShort(dataYearStart()) + ' – ' + dmShort(FADE_DATA_DATE, true); }
+      function badgeMonthText() {
+        var p = FADE_DATA_DATE.split('-');
+        return ID_MONTHS_LONG[Number(p[1]) - 1] + ' ' + p[0] + ' · Data per ' + p[2] + '/' + p[1] + '/' + p[0];
+      }
+      function badgeYtdText() { return 'YTD ' + FADE_DATA_DATE.slice(0, 4) + ' (' + ytdRangeLabel() + ')'; }
+      (function applyDataDateToMarkup() {
+        var set = function (id, prop, val) { var el = document.getElementById(id); if (el) el[prop] = val; };
+        set('statusBadgeText', 'textContent', badgeMonthText());
+        set('filterDateLabel', 'textContent', monthRangeLabel());
+        set('customStartDate', 'value', dataMonthStart());
+        set('customEndDate', 'value', FADE_DATA_DATE);
+        set('chartDateEnd', 'value', FADE_DATA_DATE);
+        set('payDateInput', 'value', FADE_DATA_DATE);
+      })();
+
+      var currentPeriod = FADE_DATA_DATE.slice(0, 7);
+      var customStartDate = dataMonthStart();
+      var customEndDate = FADE_DATA_DATE;
       var invoiceRangeStart = '';
       var invoiceRangeEnd = '';
       var currentSalesFilter = session.role === 'sales' ? session.salesName
@@ -1835,7 +1864,7 @@
       // Real Export Engine
       function getFilteredInvoicesForExport() {
         var all = FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), session.role, session.salesName, 'all');
-        var pContext = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+        var pContext = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, FADE_DATA_DATE, customStartDate, customEndDate);
         var searchEl = document.getElementById('invoiceSearchInput');
         var statusEl = document.getElementById('invoiceStatusFilter');
         var search = searchEl ? searchEl.value.toLowerCase().trim() : '';
@@ -1903,7 +1932,7 @@
           selectedSales: invoiceSalesFilter,
           mode: currentMode,
           periode: currentPeriod,
-          snapshot: '2026-11-30',
+          snapshot: FADE_DATA_DATE,
           startDate: customStartDate,
           endDate: customEndDate
         });
@@ -2097,14 +2126,14 @@
           var preset = btn.getAttribute('data-preset');
           if (preset === 'bulan') {
             currentMode = 'bulan';
-            customStartDate = '2026-11-01';
-            customEndDate = '2026-11-30';
-            filterDateLabel.textContent = '01 Nov – 30 Nov 2026';
+            customStartDate = dataMonthStart();
+            customEndDate = FADE_DATA_DATE;
+            filterDateLabel.textContent = monthRangeLabel();
           } else if (preset === 'ytd') {
             currentMode = 'ytd';
-            customStartDate = '2026-01-01';
-            customEndDate = '2026-11-30';
-            filterDateLabel.textContent = '01 Jan – 30 Nov 2026';
+            customStartDate = dataYearStart();
+            customEndDate = FADE_DATA_DATE;
+            filterDateLabel.textContent = ytdRangeLabel();
           }
           document.getElementById('customStartDate').value = customStartDate;
           document.getElementById('customEndDate').value = customEndDate;
@@ -2153,7 +2182,7 @@
             paymentLedger: FADE_STORE.getPaymentLedger(),
             scopedCollectionPayments: FADE_STORE.getScopedCollectionPayments(),
             scopedCollectionPaymentBasis: FADE_STORE.getScopedCollectionPaymentBasis(),
-            selectedSales: name, mode: mode, periode: periodOverride || currentPeriod, snapshot: '2026-11-30',
+            selectedSales: name, mode: mode, periode: periodOverride || currentPeriod, snapshot: FADE_DATA_DATE,
             startDate: customStartDate, endDate: customEndDate
           });
           return { name: name, s: sm };
@@ -2166,7 +2195,7 @@
         var set = {};
         FADE_STORE.getInvoices().forEach(function (i) { var d = String(i.invoice_date || i.date || ''); if (/^\d{4}-\d{2}/.test(d)) set[d.slice(0, 7)] = 1; });
         Object.keys(FADE_STORE.getTargets() || {}).forEach(function (k) { var m = String(k).match(/(\d{4}-\d{2})/); if (m) set[m[1]] = 1; });
-        return Object.keys(set).filter(function (m) { return m <= '2026-11-30'.slice(0, 7); }).sort();
+        return Object.keys(set).filter(function (m) { return m <= FADE_DATA_DATE.slice(0, 7); }).sort();
       }
       function openTeamDrawer(kind, monthOverride) {
         teamDrawerMonth = monthOverride || teamDrawerMonth || currentPeriod;
@@ -2238,7 +2267,7 @@
           selectedSales: currentSalesFilter,
           mode: currentMode,
           periode: currentPeriod,
-          snapshot: '2026-11-30',
+          snapshot: FADE_DATA_DATE,
           startDate: customStartDate,
           endDate: customEndDate
         });
@@ -2262,7 +2291,7 @@
         document.querySelector('#dashboardKpiGrid [data-kpi="qty"]').classList.toggle('cursor-pointer', teamView);
         document.getElementById('kpiRevenueVal').textContent = 'Rp ' + summary.revenue.toLocaleString('id-ID');
         var orderEmptyNote = document.getElementById('kpiOrderEmptyNote');
-        var orderPeriod = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+        var orderPeriod = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, FADE_DATA_DATE, customStartDate, customEndDate);
         var scopedOrders = FADE_ENGINE.filterByAttribution(invoices, 'order', session.role, session.salesName, currentSalesFilter);
         var hasOrdersInPeriod = scopedOrders.some(function (invoice) {
           var date = invoice.invoice_date || invoice.date || invoice.tanggal || invoice.d;
@@ -2377,7 +2406,7 @@
         if (!container) return;
 
         var allInvs = FADE_ENGINE.filterByScope(invoices || FADE_STORE.getInvoices() || [], session.role, session.salesName, currentSalesFilter);
-        var pContext = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+        var pContext = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, FADE_DATA_DATE, customStartDate, customEndDate);
         var criticalList = [];
 
         allInvs.forEach(function (inv) {
@@ -2474,7 +2503,7 @@
           metric: activeCompMetric,
           mode: currentMode,
           periode: currentPeriod,
-          snapshot: '2026-11-30',
+          snapshot: FADE_DATA_DATE,
           startDate: customStartDate,
           endDate: customEndDate
         });
@@ -2571,7 +2600,7 @@
       function renderInvoicesTable() {
         invoicePageSize = window.innerWidth < 1280 ? 10 : 25;
         var filtered = getFilteredInvoicesForExport();
-        var pContext = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+        var pContext = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, FADE_DATA_DATE, customStartDate, customEndDate);
         var totalCount = filtered.length;
         var totalPages = Math.max(1, Math.ceil(totalCount / invoicePageSize));
         if (invoicePage > totalPages) invoicePage = totalPages;
@@ -2844,7 +2873,7 @@
           document.getElementById('invoiceFormTitle').textContent = 'Edit Invoice · ' + invoiceId;
           idInput.value = invoiceId;
           idInput.readOnly = true;
-          document.getElementById('formInvoiceDate').value = inv.date || inv.invoice_date || '2026-11-30';
+          document.getElementById('formInvoiceDate').value = inv.date || inv.invoice_date || FADE_DATA_DATE;
           document.getElementById('formStoreName').value = inv.storeName || inv.store_name || '';
           document.getElementById('formSalesName').value = inv.salesName || inv.sales_name || '';
 
@@ -2883,7 +2912,7 @@
           document.getElementById('invoiceFormTitle').textContent = 'Tambah Invoice Baru';
           idInput.value = FADE_STORE.generateNextInvoiceId();
           idInput.readOnly = false;
-          document.getElementById('formInvoiceDate').value = '2026-11-30';
+          document.getElementById('formInvoiceDate').value = FADE_DATA_DATE;
           document.getElementById('formStoreName').value = '';
           qtyInput.value = 10;
           priceInput.value = 145000;
@@ -3003,7 +3032,7 @@
         document.getElementById('payModalRemainingLabel').textContent = 'Rp ' + activePayRemaining.toLocaleString('id-ID');
         document.getElementById('payAmountInput').value = activePayRemaining;
         document.getElementById('payAmountInput').max = activePayRemaining;
-        document.getElementById('payDateInput').value = '2026-11-30';
+        document.getElementById('payDateInput').value = FADE_DATA_DATE;
         paymentModalBackdrop.classList.remove('hidden');
       }
 
@@ -3026,7 +3055,7 @@
         }
         var id = document.getElementById('payInvoiceId').value;
         var amt = Number(document.getElementById('payAmountInput').value || 0);
-        var dt = document.getElementById('payDateInput').value || '2026-11-30';
+        var dt = document.getElementById('payDateInput').value || FADE_DATA_DATE;
         FADE_STORE.recordPayment(id, amt, dt);
         try {
           await FADE_STORE.waitForPendingWrites();
@@ -3918,8 +3947,8 @@
 
         if (hash === 'dashboard') {
           currentMode = 'bulan';
-          customStartDate = '2026-11-01';
-          customEndDate = '2026-11-30';
+          customStartDate = dataMonthStart();
+          customEndDate = FADE_DATA_DATE;
           if (pageTitle) setPageTitle(session.role === 'admin' ? 'Dashboard Admin' : 'Dashboard Sales Manager');
           if (headerToolbar) headerToolbar.classList.remove('hidden');
           if (headerToolbar) { headerToolbar.classList.add('grid-cols-2'); headerToolbar.classList.remove('grid-cols-1'); }
@@ -3931,8 +3960,8 @@
           renderMetrics();
         } else if (hash === 'ytd') {
           currentMode = 'ytd';
-          customStartDate = '2026-01-01';
-          customEndDate = '2026-11-30';
+          customStartDate = dataYearStart();
+          customEndDate = FADE_DATA_DATE;
           if (pageTitle) setPageTitle(session.role === 'admin' ? 'Dashboard Admin' : 'Dashboard Sales Manager');
           if (headerToolbar) headerToolbar.classList.remove('hidden');
           if (headerToolbar) { headerToolbar.classList.add('grid-cols-2'); headerToolbar.classList.remove('grid-cols-1'); }
@@ -4009,15 +4038,15 @@
           tabIndicatorBulanan.classList.remove('hidden');
           tabModeYTD.className = 'relative flex-1 lg:flex-initial min-h-[44px] lg:min-h-0 h-full px-3 py-1 rounded-lg text-text-secondary hover:text-text-primary font-semibold text-xs transition-colors flex items-center justify-center gap-1';
           tabIndicatorYTD.classList.add('hidden');
-          statusBadgeText.textContent = 'November 2026 · Data per 30/11/2026';
-          if (filterDateLabel) filterDateLabel.textContent = '01 Nov – 30 Nov 2026';
+          statusBadgeText.textContent = badgeMonthText();
+          if (filterDateLabel) filterDateLabel.textContent = monthRangeLabel();
         } else if (currentMode === 'ytd') {
           tabModeYTD.className = 'relative flex-1 lg:flex-initial min-h-[44px] lg:min-h-0 h-full px-3 py-1 rounded-lg bg-surface-1 md:bg-surface-2 text-text-primary font-semibold text-xs transition-colors flex items-center justify-center gap-1';
           tabIndicatorYTD.classList.remove('hidden');
           tabModeBulanan.className = 'relative flex-1 lg:flex-initial min-h-[44px] lg:min-h-0 h-full px-3 py-1 rounded-lg text-text-secondary hover:text-text-primary font-semibold text-xs transition-colors flex items-center justify-center gap-1';
           tabIndicatorBulanan.classList.add('hidden');
-          statusBadgeText.textContent = 'YTD 2026 (01 Jan – 30 Nov 2026)';
-          if (filterDateLabel) filterDateLabel.textContent = '01 Jan – 30 Nov 2026';
+          statusBadgeText.textContent = badgeYtdText();
+          if (filterDateLabel) filterDateLabel.textContent = ytdRangeLabel();
         } else {
           tabModeBulanan.className = 'relative flex-1 lg:flex-initial min-h-[44px] lg:min-h-0 h-full px-3 py-1 rounded-lg text-text-secondary hover:text-text-primary font-semibold text-xs transition-colors flex items-center justify-center gap-1';
           tabIndicatorBulanan.classList.add('hidden');
@@ -4037,16 +4066,16 @@
           var route = a.getAttribute('data-route');
           if (route === 'dashboard') {
             currentMode = 'bulan';
-            customStartDate = '2026-11-01';
-            customEndDate = '2026-11-30';
+            customStartDate = dataMonthStart();
+            customEndDate = FADE_DATA_DATE;
             updatePeriodTabs();
             if (window.location.hash === '#dashboard') {
               renderAll();
             }
           } else if (route === 'ytd') {
             currentMode = 'ytd';
-            customStartDate = '2026-01-01';
-            customEndDate = '2026-11-30';
+            customStartDate = dataYearStart();
+            customEndDate = FADE_DATA_DATE;
             updatePeriodTabs();
             if (window.location.hash === '#ytd') {
               renderAll();
@@ -4062,16 +4091,16 @@
           var route = a.getAttribute('data-route');
           if (route === 'dashboard') {
             currentMode = 'bulan';
-            customStartDate = '2026-11-01';
-            customEndDate = '2026-11-30';
+            customStartDate = dataMonthStart();
+            customEndDate = FADE_DATA_DATE;
             updatePeriodTabs();
             if (window.location.hash === '#dashboard') {
               renderAll();
             }
           } else if (route === 'ytd') {
             currentMode = 'ytd';
-            customStartDate = '2026-01-01';
-            customEndDate = '2026-11-30';
+            customStartDate = dataYearStart();
+            customEndDate = FADE_DATA_DATE;
             updatePeriodTabs();
             if (window.location.hash === '#ytd') {
               renderAll();
@@ -4082,9 +4111,9 @@
 
       tabModeBulanan.addEventListener('click', function () {
         currentMode = 'bulan';
-        customStartDate = '2026-11-01';
-        customEndDate = '2026-11-30';
-        filterDateLabel.textContent = '01 Nov – 30 Nov 2026';
+        customStartDate = dataMonthStart();
+        customEndDate = FADE_DATA_DATE;
+        filterDateLabel.textContent = monthRangeLabel();
         if (window.location.hash !== '#dashboard') {
           window.location.hash = '#dashboard';
         } else {
@@ -4094,9 +4123,9 @@
       });
       tabModeYTD.addEventListener('click', function () {
         currentMode = 'ytd';
-        customStartDate = '2026-01-01';
-        customEndDate = '2026-11-30';
-        filterDateLabel.textContent = '01 Jan – 30 Nov 2026';
+        customStartDate = dataYearStart();
+        customEndDate = FADE_DATA_DATE;
+        filterDateLabel.textContent = ytdRangeLabel();
         if (window.location.hash !== '#ytd') {
           window.location.hash = '#ytd';
         } else {
@@ -4149,7 +4178,7 @@
         document.getElementById('invoiceSalesFilter').value = 'all';
         invoiceSalesFilter = 'all';
         document.getElementById('invoiceStatusFilter').value = 'all';
-        var period = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+        var period = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, FADE_DATA_DATE, customStartDate, customEndDate);
         document.getElementById('invoiceStartDate').value = period.dari;
         document.getElementById('invoiceEndDate').value = period.sampai;
         invoiceRangeStart = period.dari;
@@ -4379,7 +4408,7 @@
       }
 
       function currentOutstandingRange() {
-        var p = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+        var p = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, FADE_DATA_DATE, customStartDate, customEndDate);
         return { dari: p.dari, sampai: p.sampai < FADE_TODAY ? p.sampai : FADE_TODAY };
       }
 
@@ -4393,7 +4422,7 @@
         drawer.classList.remove('hidden');
         setTimeout(function () { drawer.classList.remove('translate-x-full'); }, 10);
 
-        var pContext = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+        var pContext = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, FADE_DATA_DATE, customStartDate, customEndDate);
         var allInvoices = FADE_STORE.getInvoices();
         var invoices = kpiType === 'pembayaran'
           ? allInvoices
@@ -4412,7 +4441,7 @@
           scopedCollectionPaymentBasis: FADE_STORE.getScopedCollectionPaymentBasis(),
           mode: currentMode,
           periode: currentPeriod,
-          snapshot: '2026-11-30',
+          snapshot: FADE_DATA_DATE,
           startDate: customStartDate,
           endDate: customEndDate
         }) : null;
@@ -4508,7 +4537,7 @@
                 });
               })
             : kpiType === 'invoices'
-              ? invoices.filter(function (i) { return (i.invoice_date || i.date || '') <= '2026-11-30'; })
+              ? invoices.filter(function (i) { return (i.invoice_date || i.date || '') <= FADE_DATA_DATE; })
               : invoices.filter(function (i) {
             var d = i.invoice_date || i.date || '';
             return d >= pContext.dari && d <= pContext.sampai;
@@ -4520,7 +4549,7 @@
                 ? 'Ringkasan per invoice dengan tanggal bayar terakhir pada periode ' + pContext.label + ' · ' + metricRows.length + ' invoice'
                 : 'Data pembayaran belum tersedia pada sumber master.'))
             : (kpiType === 'invoices'
-              ? 'Portofolio PIC sekarang per 30 Nov 2026 · ' + metricRows.length + ' invoice'
+              ? 'Portofolio PIC sekarang per ' + dmShort(FADE_DATA_DATE, true) + ' · ' + metricRows.length + ' invoice'
               : 'Invoice pembentuk metrik pada periode ' + pContext.label + ' · ' + metricRows.length + ' invoice');
           if (kpiType === 'pembayaran' && activePaymentGroup !== 'all') {
             drawerSubtitle.textContent += ' · ' + paymentGroupLabels[activePaymentGroup] + ': Rp ' + drawerSummary.paymentOriginTotals[activePaymentGroup].toLocaleString('id-ID');
@@ -4598,7 +4627,7 @@
         kpiDrawerReturnState = null;
         document.getElementById('kpiStoreDirectoryBtn').classList.add('hidden');
         drawerBackBtn.setAttribute('aria-label', 'Kembali ke dashboard');
-        var pContext = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+        var pContext = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, FADE_DATA_DATE, customStartDate, customEndDate);
         var allInvoices = FADE_STORE.getInvoices();
         var summary = FADE_ENGINE.calculateSummary(allInvoices, FADE_STORE.getTargets(), {
           role: session.role,
@@ -4610,7 +4639,7 @@
           selectedSales: salesName,
           mode: currentMode,
           periode: currentPeriod,
-          snapshot: '2026-11-30',
+          snapshot: FADE_DATA_DATE,
           startDate: customStartDate,
           endDate: customEndDate
         });
@@ -4692,7 +4721,7 @@
       }
 
       function openStoreDirectory() {
-        var pContext = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+        var pContext = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, FADE_DATA_DATE, customStartDate, customEndDate);
         var allInvoices = FADE_ENGINE.filterByScope(FADE_STORE.getInvoices(), session.role, session.salesName, currentSalesFilter);
         var periodInvoices = allInvoices.filter(function (invoice) {
           var date = invoice.invoice_date || invoice.date || '';
@@ -4846,7 +4875,7 @@
 
       document.getElementById('kpiRevenueBtn').addEventListener('click', function (event) {
         event.stopPropagation();
-        var p = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, '2026-11-30', customStartDate, customEndDate);
+        var p = FADE_ENGINE.resolvePeriod(currentPeriod, currentMode, FADE_DATA_DATE, customStartDate, customEndDate);
         var list = FADE_ENGINE.filterByAttribution(FADE_STORE.getInvoices(), 'order', session.role, session.salesName, currentSalesFilter).filter(function (inv) {
           var d = inv.invoice_date || inv.date || '';
           return d >= p.dari && d <= p.sampai;

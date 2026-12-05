@@ -154,6 +154,14 @@
       })
     ]);
 
+    var dataAsOf = null;
+    try {
+      var asOfResult = await client.rpc('fade_data_as_of');
+      if (!asOfResult.error && asOfResult.data) dataAsOf = String(asOfResult.data).slice(0, 10);
+    } catch (asOfError) {
+      console.warn('fade_data_as_of tidak tersedia; tanggal data dihitung dari invoice yang terbaca.', asOfError);
+    }
+
     var scopedCollection = { basis: 'unavailable', payments: [] };
     if (needsScopedCollection) {
       try {
@@ -171,6 +179,7 @@
     }
 
     return {
+      dataAsOf: dataAsOf,
       invoices: results[0].map(function (row) {
         return Object.assign({}, row.data || {}, {
           id: row.id,

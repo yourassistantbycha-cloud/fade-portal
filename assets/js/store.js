@@ -241,7 +241,7 @@
     return {
       id: data.id || data.invoice_id || generateNextInvoiceId(),
       date: data.date || data.invoice_date || '2026-11-18',
-      periode: data.periode || (data.date ? data.date.slice(0, 7) : '2026-11'),
+      periode: data.periode || (data.date ? data.date.slice(0, 7) : (root.FADE_DATA_DATE || '2026-11-30').slice(0, 7)),
       storeId: data.storeId || data.store_id || data.clientId || 'ST-CUSTOM',
       storeName: (data.storeName || data.store_name || '').trim(),
       salesId: sId,
@@ -328,7 +328,7 @@
     var addAmt = Math.max(0, Number(amount || 0));
     var updated = normalizeInvoiceRecord(Object.assign({}, inv, {
       paidTotal: currentPaid + addAmt,
-      lastPaymentDate: paymentDate || '2026-11-30'
+      lastPaymentDate: paymentDate || root.FADE_DATA_DATE || '2026-11-30'
     }));
     list[idx] = updated;
     saveInvoices(list);

@@ -19,6 +19,28 @@
   root.FADE_TODAY = TODAY;
   root.FADE_DATA_DATE = DATA_DATE;
 
+  // Revisi 5 Des: tanggal data otomatis = data terakhir yang di-upload (tanggal invoice / bayar terakhir).
+  function isIsoDate(v) { return typeof v === 'string' && /^\d{4}-\d{2}-\d{2}/.test(v); }
+  function computeDataDate(invoices) {
+    var max = '';
+    (invoices || []).forEach(function (inv) {
+      [inv.invoice_date, inv.date, inv.lastPaymentDate, inv.last_payment_date].forEach(function (d) {
+        if (isIsoDate(d) && d.slice(0, 10) > max) max = d.slice(0, 10);
+      });
+    });
+    return max || '2026-11-30';
+  }
+  function setDataDate(date) {
+    if (!isIsoDate(date)) return DATA_DATE;
+    DATA_DATE = String(date).slice(0, 10);
+    var today = todayJakarta();
+    if (DATA_DATE > today) DATA_DATE = today;
+    TODAY = today < DATA_DATE ? DATA_DATE : today;
+    root.FADE_TODAY = TODAY;
+    root.FADE_DATA_DATE = DATA_DATE;
+    return DATA_DATE;
+  }
+
   function d(isoStr) {
     if (!isoStr) return null;
     return new Date(isoStr + 'T00:00:00');
@@ -155,7 +177,7 @@
 
   // Period Boundaries Resolver (Bulanan, YTD, or Custom Date Range)
   function resolvePeriod(periode, mode, snapshotCutoff, startDate, endDate) {
-    snapshotCutoff = snapshotCutoff || '2026-11-30';
+    snapshotCutoff = snapshotCutoff || root.FADE_DATA_DATE || '2026-11-30';
 
     if (mode === 'custom' && startDate && endDate) {
       var dari = startDate <= endDate ? startDate : endDate;
@@ -268,8 +290,8 @@
     var userSales = options.userSales || null;
     var selectedSales = options.selectedSales || 'all';
     var mode = options.mode || 'bulan';
-    var periode = options.periode || '2026-11';
-    var snapshot = options.snapshot || '2026-11-30';
+    var snapshot = options.snapshot || root.FADE_DATA_DATE || '2026-11-30';
+    var periode = options.periode || snapshot.slice(0, 7);
 
     var pContext = resolvePeriod(periode, mode, snapshot, options.startDate, options.endDate);
     var currentPicInvoices = filterByScope(invoices, role, userSales, selectedSales);
@@ -717,6 +739,8 @@
   var Engine = {
     evaluateInvoiceState: evaluateInvoiceState,
     statusLabel: statusLabel,
+    computeDataDate: computeDataDate,
+    setDataDate: setDataDate,
     isDueOrLate: isDueOrLate,
     resolvePeriod: resolvePeriod,
     filterByScope: filterByScope,

@@ -430,16 +430,28 @@
       return this.formatShortDate(iso) + (crossYear ? ' ' + iso.slice(0, 4) : '');
     },
 
+    ytdLabel: function () {
+      var dataEnd = window.FADE_DATA_DATE || '2026-11-30';
+      var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      var endM = Number(dataEnd.slice(5, 7)), startM = ((endM - 6 + 12) % 12) + 1;
+      return MON[startM - 1] + ' – ' + MON[endM - 1] + ' ' + dataEnd.slice(0, 4) + ' (YTD)';
+    },
+
     aggregatePoints: function (filtered) {
       if (this.currentMode === 'ytd') {
-        var months = [
-          { ym: '2026-06', startDate: '2026-06-01', endDate: '2026-06-30', date: '2026-06-30', label: 'Jun' },
-          { ym: '2026-07', startDate: '2026-07-01', endDate: '2026-07-31', date: '2026-07-31', label: 'Jul' },
-          { ym: '2026-08', startDate: '2026-08-01', endDate: '2026-08-31', date: '2026-08-31', label: 'Agu' },
-          { ym: '2026-09', startDate: '2026-09-01', endDate: '2026-09-30', date: '2026-09-30', label: 'Sep' },
-          { ym: '2026-10', startDate: '2026-10-01', endDate: '2026-10-31', date: '2026-10-31', label: 'Okt' },
-          { ym: '2026-11', startDate: '2026-11-01', endDate: '2026-11-30', date: '2026-11-30', label: 'Nov' }
-        ];
+        // Revisi 5 Des: 6 bulan terakhir sampai bulan data terakhir (FADE_DATA_DATE).
+        var dataEnd = (typeof window !== 'undefined' && window.FADE_DATA_DATE) || '2026-11-30';
+        var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        var months = [];
+        for (var mi = 5; mi >= 0; mi--) {
+          var y = Number(dataEnd.slice(0, 4)), mo = Number(dataEnd.slice(5, 7)) - mi;
+          while (mo < 1) { mo += 12; y -= 1; }
+          var ym = y + '-' + String(mo).padStart(2, '0');
+          var lastDay = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+          var endD = ym + '-' + String(lastDay).padStart(2, '0');
+          if (endD > dataEnd) endD = dataEnd;
+          months.push({ ym: ym, startDate: ym + '-01', endDate: endD, date: endD, label: MON[mo - 1] });
+        }
         var runningCum = 0;
         return months.map(function (m) {
           var monthRev = 0;
@@ -472,7 +484,7 @@
           buckets.push({ date: cIso, label: this.formatShortDate(cIso), startDate: cIso, endDate: cIso });
         }
       } else {
-        var rangeEnd = '2026-11-30';
+        var rangeEnd = (window.FADE_DATA_DATE || '2026-11-30');
         var rangeDays = this.activeTimeframe === '90D' ? 90 : 30;
         var rangeEndMs = new Date(rangeEnd + 'T00:00:00Z').getTime();
         var rangeStartMs = rangeEndMs - ((rangeDays - 1) * 24 * 60 * 60 * 1000);
@@ -585,9 +597,9 @@
           if (this.currentMode === 'custom' && this.customStart && this.customEnd) {
             periodEl.textContent = this.formatCustomRange();
           } else if (this.currentMode === 'ytd') {
-            periodEl.textContent = 'Jun – Nov 2026 (YTD)';
+            periodEl.textContent = this.ytdLabel();
           } else {
-            var periodEnd = '2026-11-30';
+            var periodEnd = (window.FADE_DATA_DATE || '2026-11-30');
             var dayCount = this.activeTimeframe === '90D' ? 90 : 30;
             var periodStart = new Date(new Date(periodEnd + 'T00:00:00Z').getTime() - ((dayCount - 1) * 24 * 60 * 60 * 1000)).toISOString().slice(0, 10);
             periodEl.textContent = this.formatShortDate(periodStart) + ' – ' + this.formatShortDate(periodEnd) + ' (' + dayCount + ' Hari)';
@@ -731,11 +743,11 @@
       var periodEl = document.getElementById('chartPeriodLabel');
       if (periodEl) {
         if (this.currentMode === 'ytd') {
-          periodEl.textContent = 'Jun – Nov 2026 (YTD)';
+          periodEl.textContent = this.ytdLabel();
         } else if (this.currentMode === 'custom' && this.customStart && this.customEnd) {
           periodEl.textContent = this.formatCustomRange();
         } else {
-          var periodEnd = '2026-11-30';
+          var periodEnd = (window.FADE_DATA_DATE || '2026-11-30');
           var dayCount = this.activeTimeframe === '90D' ? 90 : 30;
           var periodStart = new Date(new Date(periodEnd + 'T00:00:00Z').getTime() - ((dayCount - 1) * 24 * 60 * 60 * 1000)).toISOString().slice(0, 10);
           periodEl.textContent = this.formatShortDate(periodStart) + ' – ' + this.formatShortDate(periodEnd) + ' (' + dayCount + ' Hari)';
