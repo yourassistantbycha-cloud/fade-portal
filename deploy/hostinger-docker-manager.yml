@@ -1,11 +1,12 @@
-# Tempel di Hostinger › VPS › Docker Manager › Compose (manual). Tidak berisi secret.
+# Hostinger › VPS › Docker Manager › Compose dari URL (file ini). Tidak berisi secret.
+# Ganti domain: ubah APP_DOMAIN/STUDIO_DOMAIN lalu deploy ulang project ini.
 services:
   fade-bootstrap:
     image: docker:27-cli
     restart: "no"
     environment:
-      APP_DOMAIN: sales.fadeintheclouds.com
-      STUDIO_DOMAIN: db.fadeintheclouds.com
+      APP_DOMAIN: srv2232903.hstgr.cloud
+      STUDIO_DOMAIN: srv2232903.hstgr.cloud:8443
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - /opt/fade:/opt/fade

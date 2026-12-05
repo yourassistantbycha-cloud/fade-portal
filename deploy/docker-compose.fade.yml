@@ -1,6 +1,11 @@
 # Overlay FADE di atas docker-compose.yml + docker-compose.caddy.yml resmi Supabase.
 services:
   caddy:
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+      - "8443:8443"
     volumes:
       - ./volumes/proxy/caddy:/etc/caddy
       - caddy_data:/data

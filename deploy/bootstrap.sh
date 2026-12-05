@@ -9,8 +9,8 @@ SB=$ROOT/supabase
 PORTAL=$ROOT/fade-portal
 RUNTIME=$ROOT/runtime
 SB_REF=${SB_REF:-self-hosted/v0.8.6}
-APP_DOMAIN=${APP_DOMAIN:-sales.fadeintheclouds.com}
-STUDIO_DOMAIN=${STUDIO_DOMAIN:-db.fadeintheclouds.com}
+APP_DOMAIN=${APP_DOMAIN:-srv2232903.hstgr.cloud}
+STUDIO_DOMAIN=${STUDIO_DOMAIN:-srv2232903.hstgr.cloud:8443}
 PORTAL_REPO=${PORTAL_REPO:-https://github.com/yourassistantbycha-cloud/fade-portal.git}
 
 log() { echo "[fade-bootstrap] $*"; }
@@ -42,21 +42,22 @@ if [ ! -f .env ]; then
   cp .env.example .env
   sh utils/generate-keys.sh --update-env >/dev/null
   rm -f .env.old
-  setenv() { if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi; }
-  setenv SUPABASE_PUBLIC_URL "https://$APP_DOMAIN"
-  setenv API_EXTERNAL_URL "https://$APP_DOMAIN/auth/v1"
-  setenv SITE_URL "https://$APP_DOMAIN"
-  setenv ADDITIONAL_REDIRECT_URLS "https://$APP_DOMAIN/**"
-  setenv DISABLE_SIGNUP true
-  setenv ENABLE_PHONE_SIGNUP false
-  setenv ENABLE_ANONYMOUS_USERS false
-  setenv PROXY_DOMAIN "$STUDIO_DOMAIN"
-  setenv DASHBOARD_USERNAME fadeadmin
-  setenv STUDIO_DEFAULT_ORGANIZATION "FADE"
-  setenv STUDIO_DEFAULT_PROJECT "FADE Portal"
-  setenv APP_DOMAIN "$APP_DOMAIN"
   chmod 600 .env
 fi
+setenv() { if grep -q "^$1=" .env; then sed -i "s|^$1=.*|$1=$2|" .env; else echo "$1=$2" >> .env; fi; }
+# Pengaturan domain & keamanan diterapkan setiap kali (domain bisa diganti lalu bootstrap dijalankan ulang).
+setenv SUPABASE_PUBLIC_URL "https://$APP_DOMAIN"
+setenv API_EXTERNAL_URL "https://$APP_DOMAIN/auth/v1"
+setenv SITE_URL "https://$APP_DOMAIN"
+setenv ADDITIONAL_REDIRECT_URLS "https://$APP_DOMAIN/**"
+setenv DISABLE_SIGNUP true
+setenv ENABLE_PHONE_SIGNUP false
+setenv ENABLE_ANONYMOUS_USERS false
+setenv PROXY_DOMAIN "$STUDIO_DOMAIN"
+setenv STUDIO_DEFAULT_ORGANIZATION "FADE"
+setenv STUDIO_DEFAULT_PROJECT "FADE-Portal"
+setenv APP_DOMAIN "$APP_DOMAIN"
+grep -q '^DASHBOARD_USERNAME=supabase$' .env && setenv DASHBOARD_USERNAME fadeadmin
 cp "$PORTAL/deploy/docker-compose.fade.yml" "$SB/docker-compose.fade.yml"
 cp "$PORTAL/deploy/Caddyfile" "$SB/volumes/proxy/caddy/Caddyfile"
 if grep -q "^COMPOSE_FILE=" .env; then
